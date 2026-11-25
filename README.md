@@ -93,7 +93,8 @@ cd ~/dotfiles
 - `link` creates `~/.config`, `~/.local/bin` (so Stow never folds them into
   the repo) and `~/.ssh/sockets` (with `~/.ssh`, mode 700), seeds
   `settings.json` (above), moves a divergent real `~/.ssh/config`,
-  `~/.zshenv` or (Linux) `~/.config/rtk/config.toml` to `<name>.pre-stow`
+  `~/.zshenv`, `~/.codex/AGENTS.md` or (Linux) `~/.config/rtk/config.toml`
+  to `<name>.pre-stow`
   (an identical one is deleted), stows every
   package, and enables the git hooks. Any other pre-existing real target
   (e.g. a stock `~/.gitconfig`) aborts the whole run at that package —

@@ -5,8 +5,9 @@ GNU Stow-managed dotfiles for macOS + Linux. One package per tool; the package t
 
 ## Apply / restow
 - `./install_dotfiles.sh link` (idempotent `stow --restow`); `auto` also installs packages.
-  Before stowing, `link` moves a divergent real `~/.ssh/config`, `~/.zshenv` or (Linux)
-  `~/.config/rtk/config.toml` to `<name>.pre-stow`; an identical one is deleted.
+  Before stowing, `link` moves a divergent real `~/.ssh/config`, `~/.zshenv`,
+  `~/.codex/AGENTS.md` or (Linux) `~/.config/rtk/config.toml` to `<name>.pre-stow`; an identical
+  one is deleted.
 - Target dirs are tree-folded (one dir symlink into this repo), except in the `--no-folding`
   packages `claude`, `codex`, `rtk`, `ssh`, `tuicr`, where each file is its own link (tracked dir symlinks
   such as `claude/.claude/skills/<shared>` are linked as one). Either way in-place edits are live

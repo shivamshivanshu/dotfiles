@@ -194,6 +194,13 @@ cp "$REPO/rtk/.config/rtk/config.toml" "$HOME/.config/rtk/config.toml"
 prepare_rtk >/dev/null
 ok "identical rtk config is dropped outright" "$(exists "$HOME/.config/rtk/config.toml")/$(exists "$HOME/.config/rtk/config.toml.pre-stow")" "no/no"
 
+# codex leaves an empty real ~/.codex/AGENTS.md that blocks the tracked link.
+mkdir -p "$HOME/.codex"
+: >"$HOME/.codex/AGENTS.md"
+prepare_codex >/dev/null
+ok "divergent codex AGENTS.md is kept as .pre-stow" "$(exists "$HOME/.codex/AGENTS.md.pre-stow")" "yes"
+ok "divergent codex AGENTS.md frees the stow target" "$(exists "$HOME/.codex/AGENTS.md")" "no"
+
 # One missing key voids rtk's whole config, silently re-enabling every exclusion.
 if [[ "$(uname -s)" == Linux ]] && command -v rtk >/dev/null; then
 	mkdir -p "$SANDBOX_HOME/xdg/rtk"

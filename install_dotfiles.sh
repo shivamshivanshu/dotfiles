@@ -403,6 +403,7 @@ prepare_codex() {
 	local live="$HOME/.codex/config.toml"
 	mkdir -p "$HOME/.codex"
 	[[ -e "$live" ]] || cp "$DOTFILES_DIR/codex/.codex/config.toml" "$live"
+	preserve_pre_stow "$HOME/.codex/AGENTS.md" "$DOTFILES_DIR/codex/.codex/AGENTS.md"
 }
 
 # rtk init leaves a real config.toml; macOS reads Application Support instead, so it stays untracked there.
