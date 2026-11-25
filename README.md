@@ -210,6 +210,7 @@ through a tracked relative symlink in `claude/.claude/skills/`. To add a shared 
 | `cpp` | insights | shared | writing / reviewing C++ |
 | `cpp-build` | insights | shared | building / testing / debugging C++ |
 | `bazel` | insights | shared | worktree create/remove, orphan sweep, host estimate |
+| `kira` | insights | shared | Kira tickets, workflows, blockers, branch history in a Git-native Kira repo |
 | `python` | insights | shared | writing / testing Python |
 | `perf-investigation` | insights | shared | latency / throughput / CPU profiling |
 | `concurrency` | insights | shared | multithread / lock-free / memory ordering |
