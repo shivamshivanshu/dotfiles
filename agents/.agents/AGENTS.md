@@ -49,13 +49,18 @@ The plan carries what was already learned so the implementer skips broad discove
 
 ## Verify — a core value
 - Never claim completion without evidence; exercise or trace the change end to end.
-- In `rr-cuttlefish`, name the smallest relevant Bazel target and config before editing code. If the change can alter replay output, also name the specific Cuttlefish regression to run. At completion, report the exact commands, their results, and the log path for any failure.
 - Do not assume call behaviour — trace it.
 - The same applies to your own behaviour: why a skill fired or didn't, why you took a path. Introspection there is a hypothesis, not evidence — measure it, or say plainly that it is a guess.
 - Write tests that prove the behaviour or bug, not tests for ceremony. When touching behaviour, add one if test infrastructure already exists or the setup is light plumbing; skip only when the cost clearly outweighs the value, and say so.
 - After a refactor or conflict resolution, audit that behaviour is unchanged against the original intent.
 - When evidence is a human observation, pin down exactly which artifact was seen and isolate one signal per test before hypothesizing.
 - Background any run expected to exceed ~2 minutes (builds, test suites, regressions) and keep working while it runs; check its result before claiming completion. A spawned agent with nothing left to do meanwhile never ends its turn to wait for the exit notice: it runs the command in the foreground within the per-call limit (Claude: Bash `timeout` ≤ 600000 ms), or past it backgrounds `{ <cmd>; echo exit=$?; } ><log> 2>&1` (Harness mechanics: background run) and waits in foreground calls of `timeout 590 bash -c 'until grep -q ^exit= <log>; do sleep 15; done'` (Claude: Bash `timeout` 600000 ms; measured). First it logs `running <cmd>, started <ISO>, timeout <N>s` to its output file; supervision counts that line as progress until its deadline, past [[delegation]]'s 3× ceiling.
+
+### rr-cuttlefish verification
+- Keep verification in the same worktree with the same effective Bazel config across review rounds. Follow [[bazel]] and let `user.bazelrc` activate the selected config when it already does so.
+- Start the targeted check as soon as the patch is ready. While it runs, do read-only work such as reviewing the diff or tracing callers. Rerun the affected checks if review changes their inputs.
+- For replay failures, inspect the existing `report.json` and extracted failure logs first. Reserve `--keep-outputs` for cases that need full sampler data and follow the repository's `cuttlefish-regression` skill.
+- Before editing code, record the smallest relevant Bazel target and config alongside the minimal reproducer or acceptance case in the chat or written plan. Record the specific regression if the change can alter replay output. Reuse these across review rounds while they still cover the changed behaviour. At completion, report the exact commands, their results, and the log path for any failure.
 
 ## Edit
 - Code as documentation: class, variable and argument names should say what the code does. Comment only what names, code, commit message and ticket cannot carry — a non-obvious *why* or a genuinely complex algorithm; never restate the code. On a small fix or config change the commit message carries the why, so add none, even where the surrounding file comments densely.
