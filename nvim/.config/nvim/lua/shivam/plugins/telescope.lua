@@ -120,6 +120,23 @@ return {
 			picker:refresh(picker.finder, { reset_prompt = false })
 		end
 
+		local function refreshable_find_files_command(opts)
+			local command = { "rg", "--files", "--color", "never" }
+			local cwd = vim.fn.getcwd()
+			local attach_mappings = opts.attach_mappings
+			opts.attach_mappings = function(prompt_bufnr, map)
+				local use_defaults = not attach_mappings or attach_mappings(prompt_bufnr, map)
+				map({ "i", "n" }, "<C-r>", function()
+					local picker = require("telescope.actions.state").get_current_picker(prompt_bufnr)
+					local finder_opts = vim.tbl_extend("keep", opts, { cwd = cwd })
+					local finder = require("telescope.finders").new_oneshot_job(command, finder_opts)
+					picker:refresh(finder, { reset_prompt = false })
+				end)
+				return use_defaults
+			end
+			return command
+		end
+
 		require("telescope").setup({
 			defaults = {
 				mappings = {
@@ -129,6 +146,7 @@ return {
 			},
 			pickers = {
 				find_files = {
+					find_command = vim.fn.executable("rg") == 1 and refreshable_find_files_command or nil,
 					layout_strategy = "flex",
 					layout_config = {
 						width = 0.96,
