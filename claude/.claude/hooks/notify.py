@@ -23,7 +23,6 @@ STATE_STYLES = {
     "done": "fg=#282828,bg=#689d6a,bold",
     "waiting": "fg=#282828,bg=#cc241d,bold",
 }
-GLYPH_FRAGMENT = "#{?#{@claude_state}, #{@claude_state},}"
 TOAST_VIA_ENV = "CLAUDE_NOTIFY_TOAST_VIA"
 TOAST_VIA_HOOK_OUTPUT = "hook-output"
 CLAUDE = "claude"
@@ -94,29 +93,28 @@ def emit_toast(toast):
         pass
 
 
-def ensure_glyph_rendered():
-    # Self-healing: re-appends whenever a theme (re)load resets the formats,
-    # so the conf needs no tpm-ordered append and re-sourcing cannot duplicate.
-    for opt in ("window-status-format", "window-status-current-format"):
-        if "claude_state" not in tmux("show", "-gv", opt):
-            tmux("set", "-ga", opt, GLYPH_FRAGMENT)
-
-
 def set_tmux_window_state(message):
     pane = tmux_pane()
     if not pane:
         return
+    set_window_option = ("set-option", "-w", "-t", pane)
     if message == "clear":
-        tmux("set-option", "-w", "-t", pane, "-u", "@claude_state")
-        tmux("set-option", "-w", "-t", pane, "-u", "window-status-style")
-        tmux("set-option", "-w", "-t", pane, "-u", "window-status-current-style")
+        tmux(
+            *set_window_option, "-u", "@claude_state", ";",
+            *set_window_option, "-u", "window-status-style", ";",
+            *set_window_option, "-u", "window-status-current-style",
+        )
         return
-    ensure_glyph_rendered()
-    tmux("set-option", "-w", "-t", pane, "@claude_state", STATE_GLYPHS.get(message, ""))
+    glyph = STATE_GLYPHS.get(message, "")
     style = STATE_STYLES.get(message)
     if style:
-        tmux("set-option", "-w", "-t", pane, "window-status-style", style)
-        tmux("set-option", "-w", "-t", pane, "window-status-current-style", style)
+        tmux(
+            *set_window_option, "@claude_state", glyph, ";",
+            *set_window_option, "window-status-style", style, ";",
+            *set_window_option, "window-status-current-style", style,
+        )
+    else:
+        tmux(*set_window_option, "@claude_state", glyph)
 
 
 def parse_args():
