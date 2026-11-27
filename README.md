@@ -274,11 +274,17 @@ with `dotenv_if_exists .env.local`.
 
 ### Git worktrees
 
-`gwt [-c] <name>` opens branch `<name>` (local, else remote, else new from
-`HEAD`) in a worktree under `$LOCAL_WORKTREE_ROOT/<repo>/` (default
-`~/worktree`) and `cd`s there; `-c` creates it fresh off `origin/main`. `gwts`
-fzf-picks a worktree (the current repo's, if it has any) and `cd`s to it;
-`gwtrm` fzf-picks one of the current repo's worktrees and removes it.
+`gwt <branch>` enters an existing checkout of the branch or creates a worktree
+from the local branch, `origin/<branch>` with tracking, or the current `HEAD`,
+in that order. `gwt -c <branch> [base]` creates a new branch from a local
+revision, or fetches the current default commit from `origin` if omitted.
+New paths use readable names and unique Git hashes under
+`$LOCAL_WORKTREE_ROOT/<repo>/<branch>` (default root `~/worktree`).
+
+`gwts` uses fzf to switch between the current repository's worktrees, including
+the main checkout. Outside Git, it lists registered worktrees under the root.
+`gwtrm` picks a linked worktree in the current repo and asks Git to remove it.
+Git refuses dirty or locked worktrees.
 
 ### Keybinds
 
