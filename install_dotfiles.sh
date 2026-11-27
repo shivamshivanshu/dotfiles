@@ -83,6 +83,7 @@ CARGO_PACKAGES=(
 	"eza:eza"
 	"bat:bat"
 	"zoxide:zoxide"
+	"just:just"
 	"tldr:tealdeer"
 	"iwe:iwe"
 	"iwes:iwes"
