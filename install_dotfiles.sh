@@ -12,7 +12,7 @@ Modes:
   link                    Only create symlinks via GNU Stow (skip package install)
   check                   Verify every required command is available (no changes)
 
-Supported package managers: brew, apt, dnf, pacman, yay
+Supported package managers: brew (macOS), dnf (Linux)
 EOF
 	exit 1
 }
@@ -28,19 +28,6 @@ manual | link | check) ;;
 auto)
 	PKG_MANAGER="${1:-}"
 	[[ $# -gt 0 ]] && shift
-	case "$PKG_MANAGER" in
-	"") ;;
-	brew | apt | dnf | pacman | yay)
-		command -v "$PKG_MANAGER" &>/dev/null || {
-			echo "Error: $PKG_MANAGER not found on this system" >&2
-			exit 1
-		}
-		;;
-	*)
-		echo "Error: unsupported package manager: $PKG_MANAGER (supported: brew, apt, dnf, pacman, yay)" >&2
-		exit 1
-		;;
-	esac
 	;;
 *) usage ;;
 esac
@@ -137,38 +124,24 @@ pre_install_setup() {
 }
 
 detect_pkg_manager() {
+	local expected requested="${1:-}"
 	case "$OS" in
-	Darwin)
-		command -v brew &>/dev/null && {
-			echo "brew"
-			return
-		}
-		echo "Error: Homebrew not found on macOS. Install from https://brew.sh" >&2
-		exit 1
-		;;
-	Linux)
-		for pm in apt dnf pacman yay; do
-			command -v "$pm" &>/dev/null && {
-				echo "$pm"
-				return
-			}
-		done
-		echo "Error: no supported package manager found (tried apt, dnf, pacman, yay)" >&2
-		exit 1
-		;;
+	Darwin) expected=brew ;;
+	Linux) expected=dnf ;;
 	*)
-		echo "Error: unsupported OS: $(uname -s)" >&2
-		exit 1
+		echo "Error: unsupported OS: $OS" >&2
+		return 1
 		;;
 	esac
-}
-
-refresh_pkg_index() {
-	local pm="$1"
-	case "$pm" in
-	apt) sudo apt update ;;
-	pacman) sudo pacman -Sy ;;
-	esac
+	if [[ -n "$requested" && "$requested" != "$expected" ]]; then
+		echo "Error: unsupported package manager on $OS: $requested (expected $expected)" >&2
+		return 1
+	fi
+	if ! command -v "$expected" &>/dev/null; then
+		echo "Error: $expected not found on $OS" >&2
+		return 1
+	fi
+	echo "$expected"
 }
 
 ##### Version checks #####
@@ -210,17 +183,13 @@ install_package() {
 	local pm="$1" pkg="$2"
 	case "$pm" in
 	brew) brew install "$pkg" ;;
-	apt) sudo apt install -y "$pkg" ;;
 	dnf) sudo dnf install -y "$pkg" ;;
-	pacman) sudo pacman -S --needed --noconfirm "$pkg" ;;
-	yay) yay -S --needed --noconfirm "$pkg" ;;
 	esac
 }
 
 system_package_name() {
 	local pm="$1" bin="$2" pkg="$3"
 	case "$bin:$pm" in
-	go:apt) echo "golang-go" ;;
 	go:dnf) echo "golang" ;;
 	*) echo "$pkg" ;;
 	esac
@@ -258,7 +227,6 @@ list_requirements() {
 install_system_packages() {
 	echo "Package manager: $PKG_MANAGER"
 	pre_install_setup
-	refresh_pkg_index "$PKG_MANAGER"
 	local entry bin pkg
 	for entry in "${SYSTEM_PACKAGES[@]}"; do
 		bin="${entry%%:*}"
@@ -473,15 +441,12 @@ stow_packages() {
 
 ##### Dispatch #####
 
-if [[ "$MODE" == auto && -z "$PKG_MANAGER" ]]; then
-	PKG_MANAGER="$(detect_pkg_manager)"
-fi
-
 case "$MODE" in
 manual)
 	list_requirements
 	;;
 auto)
+	PKG_MANAGER="$(detect_pkg_manager "$PKG_MANAGER")"
 	install_system_packages
 	install_local_packages
 	stow_packages

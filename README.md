@@ -69,14 +69,14 @@ It binds `127.0.0.1`; from another machine, `ssh -L 36969:localhost:36969 <host>
 
 ## Install
 
-Prerequisites: `git`; Homebrew on macOS (`auto` exits without it); `sudo` on
-Linux. Claude Code and the Codex CLI are installed separately.
+Prerequisites: `git`, Homebrew on macOS, or DNF and `sudo` on Linux (including
+Rocky). Claude Code and the Codex CLI are installed separately.
 
 ```bash
 git clone https://github.com/shivamshivanshu/dotfiles.git ~/dotfiles   # any location works
 cd ~/dotfiles
 
-./install_dotfiles.sh auto     # or: auto brew|apt|dnf|pacman|yay (auto-detected if omitted)
+./install_dotfiles.sh auto     # or: auto brew on macOS / auto dnf on Linux
 ./install_dotfiles.sh link     # link only, no package installs
 ./install_dotfiles.sh manual   # print the dependency manifest
 ./install_dotfiles.sh check    # verify the manifest's commands and minimum versions

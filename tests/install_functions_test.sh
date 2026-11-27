@@ -31,12 +31,55 @@ ok() {
 }
 
 # system_package_name maps a binary to its per-manager package name.
-ok "go on apt" "$(system_package_name apt go go)" "golang-go"
 ok "go on dnf" "$(system_package_name dnf go go)" "golang"
 ok "go on brew" "$(system_package_name brew go go)" "go"
 ok "tap-qualified cask passes through" \
 	"$(system_package_name brew aerospace nikitabobko/tap/aerospace)" "nikitabobko/tap/aerospace"
-ok "nvim passes through" "$(system_package_name apt nvim neovim)" "neovim"
+ok "nvim passes through" "$(system_package_name dnf nvim neovim)" "neovim"
+
+brew() { return 99; }
+dnf() { return 99; }
+OS=Darwin
+ok "macOS detects brew" "$(detect_pkg_manager)" brew
+ok "macOS accepts explicit brew" "$(detect_pkg_manager brew)" brew
+ok "macOS rejects explicit dnf" "$(
+	detect_pkg_manager dnf 2>/dev/null
+	echo "$?"
+)" 1
+OS=Linux
+ok "Linux detects dnf" "$(detect_pkg_manager)" dnf
+ok "Linux accepts explicit dnf" "$(detect_pkg_manager dnf)" dnf
+ok "Linux rejects explicit brew" "$(
+	detect_pkg_manager brew 2>/dev/null
+	echo "$?"
+)" 1
+
+manager_dir=$(mktemp -d)
+export TEST_OS=Linux
+printf '#!/bin/sh\nprintf "%%s\\n" "$TEST_OS"\n' >"$manager_dir/uname"
+chmod +x "$manager_dir/uname"
+ln -s "$(command -v dirname)" "$manager_dir/dirname"
+# Keep the dispatch, use only the fixture PATH, and make installation inert.
+sed '/^export PATH=/d
+/^##### Dispatch #####/a\
+install_system_packages() { echo unexpected-package-execution; exit 99; }
+' "$REPO/install_dotfiles.sh" >"$manager_dir/installer"
+run_auto() {
+	local output result=0
+	output=$(PATH="$manager_dir" "$BASH" "$manager_dir/installer" auto "$@" 2>&1) || result=$?
+	printf '%s %s\n' "$result" "$output"
+}
+for manager in apt pacman yay brew; do
+	printf '#!/bin/sh\nexit 99\n' >"$manager_dir/$manager"
+	chmod +x "$manager_dir/$manager"
+	ok "auto rejects $manager on Linux before dispatch" "$(run_auto "$manager")" \
+		"1 Error: unsupported package manager on Linux: $manager (expected dnf)"
+done
+ok "auto rejects absent dnf before dispatch" "$(run_auto)" "1 Error: dnf not found on Linux"
+TEST_OS=Darwin
+rm "$manager_dir/brew"
+ok "auto rejects absent brew before dispatch" "$(run_auto brew)" "1 Error: brew not found on Darwin"
+rm -rf "$manager_dir"
 
 # install_missing skips binaries already on PATH and installs the rest.
 fake_install() { echo "INSTALL:$1"; }
@@ -77,7 +120,7 @@ brew() {
 }
 ok "brew package absent is installed" "$(install_or_upgrade_package brew fzf)" "brew install fzf"
 sudo() { echo "sudo $*"; }
-ok "apt goes through install_package" "$(install_or_upgrade_package apt neovim)" "sudo apt install -y neovim"
+ok "dnf goes through install_package" "$(install_or_upgrade_package dnf neovim)" "sudo dnf install -y neovim"
 
 # install_local_packages walks both manifests; the installers are stubbed so a
 # genuinely missing crate is not built for real.
