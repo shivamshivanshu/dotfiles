@@ -127,6 +127,20 @@ return {
 					n = { ["<C-r>"] = refresh_picker },
 				},
 			},
+			pickers = {
+				find_files = {
+					layout_strategy = "flex",
+					layout_config = {
+						width = 0.96,
+						height = 0.95,
+						flip_columns = 130,
+						flip_lines = 24,
+						horizontal = { preview_width = 0.48 },
+						vertical = { preview_height = 0.55, preview_cutoff = 24 },
+					},
+					path_display = { "filename_first" },
+				},
+			},
 			extensions = {
 				["ui-select"] = {
 					require("telescope.themes").get_dropdown(),
