@@ -12,22 +12,29 @@ _source_shell_modules() { # $@ = module names under ~/.config/shell/, without .s
 }
 
 _cache_init() { # $1=tool  $2=cache-file  then the init command + args
-	local bin
+	local bin stamp
 	bin="$(command -v "$1")" || return
+	[[ "$bin" == /* ]] || bin="$PWD/$bin"
 	local cache="$2"
 	shift 2
-	local stamp="# generated-by: $*"
+	printf -v stamp ' %q' "$bin" "$@"
+	stamp="# generated-by:$stamp"
 	local first=""
 	[[ -f "$cache" ]] && IFS= read -r first <"$cache"
 	if [[ "$bin" -nt "$cache" || "$first" != "$stamp" ]]; then
-		mkdir -p "${cache%/*}"
+		if [[ "$cache" == */* ]]; then
+			mkdir -p "${cache%/*}" || return
+		fi
 		# Write via temp + mv so a failed generator can't poison the cache
-		local tmp="$cache.tmp.$$"
+		local tmp
+		tmp=$(mktemp "$cache.tmp.XXXXXXXX") || return
 		if {
-			echo "$stamp"
-			"$@"
+			printf '%s\n' "$stamp" && "$@"
 		} >"$tmp"; then
-			mv "$tmp" "$cache"
+			mv -f "$tmp" "$cache" || {
+				rm -f "$tmp"
+				return 1
+			}
 		else
 			rm -f "$tmp"
 			# Fall back to the stale cache rather than losing the tool this session
