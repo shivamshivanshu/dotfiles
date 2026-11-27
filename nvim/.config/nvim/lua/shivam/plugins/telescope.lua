@@ -115,9 +115,13 @@ return {
 		{ "nvim-telescope/telescope-ui-select.nvim" },
 	},
 	config = function()
+		local file_finder_factories = setmetatable({}, { __mode = "k" })
+
 		local function refresh_picker(prompt_bufnr)
 			local picker = require("telescope.actions.state").get_current_picker(prompt_bufnr)
-			picker:refresh(picker.finder, { reset_prompt = false })
+			local new_file_finder = file_finder_factories[picker]
+			local finder = new_file_finder and new_file_finder() or picker.finder
+			picker:refresh(finder, { reset_prompt = false })
 		end
 
 		local function refreshable_find_files_command(opts)
@@ -125,14 +129,15 @@ return {
 			local cwd = vim.fn.getcwd()
 			local attach_mappings = opts.attach_mappings
 			opts.attach_mappings = function(prompt_bufnr, map)
-				local use_defaults = not attach_mappings or attach_mappings(prompt_bufnr, map)
-				map({ "i", "n" }, "<C-r>", function()
-					local picker = require("telescope.actions.state").get_current_picker(prompt_bufnr)
+				local picker = require("telescope.actions.state").get_current_picker(prompt_bufnr)
+				file_finder_factories[picker] = function()
 					local finder_opts = vim.tbl_extend("keep", opts, { cwd = cwd })
-					local finder = require("telescope.finders").new_oneshot_job(command, finder_opts)
-					picker:refresh(finder, { reset_prompt = false })
-				end)
-				return use_defaults
+					return require("telescope.finders").new_oneshot_job(command, finder_opts)
+				end
+				if attach_mappings then
+					return attach_mappings(prompt_bufnr, map)
+				end
+				return true
 			end
 			return command
 		end
