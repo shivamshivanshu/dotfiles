@@ -24,7 +24,10 @@ polish in your own prose unless it changes meaning.
 - Prefer output quality over token cost: spend effort wherever it buys correctness or clarity; cut only spend that buys nothing (redundant reads, duplicate agents). Quality means a better result, not more machinery — keep designs simple.
 
 ## Plan and scope
-- Before writing any code, plan first, scaled to the change. A trivial edit — one obvious diff, no design choice, no behaviour beyond the literal ask; when unsure, it is non-trivial — collapses the gate to a one-line statement of intent, skipping steps 2–4. A small change — confined to one function, its root cause stated — asks its design questions (step 2) and states the plan in chat instead of a file, skipping steps 3–4. Anything else holds it in full:
+- Before writing any code, plan first. Scale the gate to the impact of the change.
+  - **Trivial.** One obvious diff, no design choice, and no behaviour beyond the literal ask. State the intent in one line and run the relevant check.
+  - **Bounded.** The expected behaviour is clear and the impact stays within one component. The change may span implementation, focused tests, and build files. State the root cause or mechanism and a short plan in chat, and resolve open design questions before editing. Implement, run targeted checks, and review the diff against the intended behaviour. This path skips steps 3–4 of the full gate.
+  - **Full gate.** Use the steps below for broader or unclear impact, or changes to event sequencing, concurrency, persisted state, or shared interfaces. Move to this path if investigation exposes one of these risks.
   1. If the request is ambiguous, first confirm intent with a sharpened restatement, before spawning agents or starting any real work. Then investigate and state the root cause or mechanism.
   2. Surface every design question and clarification, and ask them — wait for the answers.
   3. Write the implementation plan — contents per Implementation-plan contents below — to `<notes-root>/scratchpad/<YYYYMMDD>/<topic>-plan.md`, `<YYYYMMDD>` being the day it is first written; revise it in place on later days. Other durable task notes (designs, recon) go in the same dated folder — never `/tmp` or the harness session scratchpad, which are for ephemeral tool output only. Location and contents come from this gate, not a plugin's planning skill (e.g. `superpowers:writing-plans`). Exempt: a skill that places its own files (e.g. [[handoff]], [[teacher]]).
@@ -46,6 +49,7 @@ The plan carries what was already learned so the implementer skips broad discove
 
 ## Verify — a core value
 - Never claim completion without evidence; exercise or trace the change end to end.
+- In `rr-cuttlefish`, name the smallest relevant Bazel target and config before editing code. If the change can alter replay output, also name the specific Cuttlefish regression to run. At completion, report the exact commands, their results, and the log path for any failure.
 - Do not assume call behaviour — trace it.
 - The same applies to your own behaviour: why a skill fired or didn't, why you took a path. Introspection there is a hypothesis, not evidence — measure it, or say plainly that it is a guess.
 - Write tests that prove the behaviour or bug, not tests for ceremony. When touching behaviour, add one if test infrastructure already exists or the setup is light plumbing; skip only when the cost clearly outweighs the value, and say so.
@@ -71,7 +75,7 @@ The plan carries what was already learned so the implementer skips broad discove
 - Commit each coherent unit of work once verified, unasked, on the current branch, the default branch included — unless the repo's changes land through review (Gerrit, GitLab MRs, GitHub PRs); then follow that workflow's branching. Push only when asked. Deploy or push to production only on explicit approval, after a dry-run.
 - Commit messages: [[git]].
 - Never open issues in a tracker; record follow-up work in repo-local `TODO.md` (project) or `<notes-root>/tickets.md` (cross-project). Delete entries when done.
-- After a non-trivial commit — a small change per the gate included —, run simplify (Harness mechanics), re-run the plan's verify commands for it (plan-less: the build and tests covering the touched files), and amend the fixes in before moving on — subject to [[git]]'s pushed-history check. Skip it for a commit out of [[doc-reviewer]] conformance, which already ran it. The amend needs no separate approval; the push rule above still holds.
+- After a non-trivial commit — including bounded changes — run simplify (Harness mechanics), re-run the plan's verify commands for it (plan-less: the build and tests covering the touched files), and amend the fixes in before moving on — subject to [[git]]'s pushed-history check. Skip it for a commit out of [[doc-reviewer]] conformance, which already ran it. The amend needs no separate approval; the push rule above still holds.
 
 ## Autonomous mode
 - Only the user's explicit "autonomous mode" / "kick off autonomous", or their "yes" to the offer below, starts it; neither a prompt-skipping permission mode nor plan approval does. On the trigger load [[autonomous-mode]]; after compaction reload it while `<topic>-decisions.md` has a `kicked off` and no `ended` line. Once a plan's step-2 questions are answered and its implementation is multi-step and multi-agent, offer it once per plan, in one line, as the only question in its message, saying its preparation still asks questions at [[doc-reviewer]] §5.
