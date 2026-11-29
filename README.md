@@ -39,11 +39,13 @@ codex/.codex/AGENTS.md           → ~/.codex/AGENTS.md  (link to agents/.agents
 codex/.codex/hooks.json          → ~/.codex/hooks.json  (codex hooks, reusing claude/.claude/hooks)
 codex/.codex/config.toml         ⇒ ~/.codex/config.toml (seed, copied only when missing)
 rtk/.config/rtk/config.toml      → ~/.config/rtk/config.toml  (Linux only; macOS rtk reads Application Support)
+tuicr/.config/tuicr/config.toml   → ~/.config/tuicr/config.toml
 ```
 
-`claude`, `codex`, `rtk` and `ssh` are stowed with `--no-folding`, so `~/.claude`,
-`~/.codex`, `~/.config/rtk`, `~/.ssh` and every directory under them stay real (credentials,
-sessions, keys) and each tracked file is linked individually, except the tracked dir symlinks
+`claude`, `codex`, `rtk`, `ssh` and `tuicr` are stowed with `--no-folding`, so
+`~/.claude`, `~/.codex`, `~/.config/rtk`, `~/.ssh`, `~/.config/tuicr` and every
+directory under them stay real (credentials, sessions, keys) and each tracked
+file is linked individually, except the tracked dir symlinks
 `claude/.claude/skills/<shared>`, each linked as one.
 
 `settings.json` is tracked, but Claude Code rewrites it at runtime, so `link`

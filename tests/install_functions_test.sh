@@ -225,6 +225,18 @@ ok "missing codex config.toml is copied in" "$(cmp -s "$codex_config" "$REPO/cod
 printf 'machine local\n' >"$codex_config"
 prepare_codex
 ok "existing codex config.toml is left alone" "$(cat "$codex_config")" "machine local"
+
+tuicr_stow_args="$(
+	set -- check
+	source "$FUNCS"
+	DOTFILES_DIR="$REPO"
+	stow() {
+		[[ "${!#}" != tuicr ]] || printf '%s\n' "$@"
+	}
+	stow_packages
+)"
+ok "installer stows tuicr without folding its config directory" \
+	"$(printf '%s\n' "$tuicr_stow_args" | grep -Fxc -- --no-folding)" "1"
 HOME="$REAL_HOME"
 
 echo

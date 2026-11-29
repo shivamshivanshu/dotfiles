@@ -1,0 +1,185 @@
+# Appearance and diff display
+
+# Use this theme for the interface and diff colors.
+theme = "gruvbox-dark"
+
+# Follow system light or dark mode when no explicit theme is set. Options
+# are "system", "light", and "dark".
+appearance = "system"
+
+# Choose the starting diff layout. Side-by-side puts old and new code in
+# separate panes. Options are "unified" and "side-by-side".
+diff_view = "side-by-side"
+
+# Wrap long diff lines to fit the pane when enabled. Otherwise, scroll
+# horizontally. Options are true and false.
+wrap = true
+
+# In unified view, "flow" wraps at the left edge and "gutter" aligns
+# continuation lines with the code. Options are "flow" and "gutter".
+wrap_style = "flow"
+
+# Highlight changed words within paired lines. Options are true and false.
+word_diff = true
+
+# Show distances from the cursor when enabled. Otherwise, show source line
+# numbers. Options are true and false.
+relative_line_numbers = false
+
+# Highlight the line under the cursor. Options are true and false.
+cursor_line = true
+
+# Highlight matches while searching the diff. Options are true and false.
+search_highlight = true
+
+# Use the terminal background behind panels. Options are true and false.
+transparent_background = true
+
+# Keep this many lines visible above and below the cursor.
+scroll_offset = 0
+
+# Control where the view lands on a hunk jump. "visible" scrolls just enough
+# to show the hunk. Options are "visible", "top", and "center".
+hunk_jump_align = "visible"
+
+# File list and review scope
+
+# Show the changed-file sidebar at startup. Options are true and false.
+show_file_list = true
+
+# Place the file and comment panels on this side of the diff. Options are
+# "left" and "right".
+file_list_position = "left"
+
+# Join single-child directory chains into one row when enabled. Options are
+# true and false.
+compact_folders = false
+
+# Hide the header, panel borders, and idle status footer when enabled.
+# Options are true and false.
+minimal_ui = false
+
+# Display one file at a time when enabled. Otherwise, show a continuous diff
+# where supported. Options are true and false.
+single_file_view = false
+
+# Keep reviewed files visible in the tree and diff. Options are true and
+# false.
+show_reviewed = true
+
+# Show the commit selector in multi-commit reviews. Options are true and
+# false.
+show_commits = true
+
+# List newest commits first with "descending" or oldest first with
+# "ascending". Options are "descending" and "ascending".
+commit_order = "descending"
+
+# Choose whether to select every commit or just the oldest at startup.
+# Options are "all" and "oldest".
+initial_commit_selection = "all"
+
+# Include new untracked files in local working-tree reviews. Options are
+# true and false.
+include_untracked = true
+
+# Control whether local diffs include whitespace-only changes. Options are
+# true, false, and "auto" (choose by file extension).
+ignore_whitespace = false
+
+# Choose how local Git diffs are generated. "cli" uses Git and its diff
+# settings. Options are "libgit2" and "cli".
+backend = "libgit2"
+
+# Navigation and comments
+
+# Prefix panel navigation and review shortcuts with this key.
+leader = ";"
+
+# Open the focused source line in Neovim with e or :edit.
+editor = "nvim"
+
+# Enable mouse clicks, scroll, and drag selection. Options are true and
+# false.
+mouse = true
+
+# Move this many lines per mouse-wheel tick.
+mouse_scroll_lines = 3
+
+# Enable Vim modal editing in the comment box. Options are true and false.
+comment_vim = false
+
+# Insert this many spaces per Tab in Vim-mode comments.
+comment_tab_width = 4
+
+# Allow bare q to quit when enabled. The :q command works either way.
+# Options are true and false.
+q_quits = false
+
+# Label local comments with this name.
+username = "user"
+
+# Override the automatic clipboard detection with a list of methods. Options
+# are "arboard", "pbcopy", "subprocess", and "osc52", tried in list order.
+# clipboard = ["osc52"]
+
+# Refresh and pull requests
+
+# Check for changes to saved review state every second. Use 0 to disable.
+review_watch_interval_ms = 1000
+
+# Refresh local diffs manually with :e. A positive value enables polling in
+# milliseconds.
+diff_watch_interval_ms = 0
+
+# Check for new tuicr releases on startup. Options are true and false.
+no_update_check = false
+
+# Fetch CI checks when opening a pull request. Options are true and false.
+show_pr_checks = false
+
+# Fetch existing comments when opening a pull request. Options are true and
+# false.
+show_pr_comments = true
+
+# Choose which remote threads are shown by default. Options are
+# "unresolved", "all", and "hide".
+pr_comments_visibility = "unresolved"
+
+[export]
+
+# Opening text in the exported review.
+intro = "I reviewed your code and have the following comments. Please address them."
+
+# Name the diff scope in the export. Options are true and false.
+scope_line = true
+
+# Include the review session identifier. Options are true and false.
+session_header = true
+
+# Include the pull request URL and head revision for remote reviews. Options
+# are true and false.
+pr_metadata = true
+
+# Heading for comments written in tuicr.
+comments_header = "## Local tuicr Comments"
+
+# Heading for unresolved remote threads in PR exports.
+remote_comments_header = "## Existing GitHub Comments"
+
+# Include definitions for configured comment types. Options are true and
+# false.
+legend = true
+
+# Include the surrounding diff in each line or range comment. Options are
+# true and false.
+code_context = true
+
+[generated]
+
+# Start with generated-file diffs collapsed. Options are true and false.
+collapse = true
+
+# Include generated files in review progress counts. Options are true and
+# false.
+count = true

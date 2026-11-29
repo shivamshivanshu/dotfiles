@@ -84,7 +84,7 @@ GO_PACKAGES=(
 )
 
 # Alacritty is provided by the OS; only its config is linked.
-STOW_PACKAGES=(nvim tmux git alacritty wezterm bash zsh agents claude codex shell scripts ssh)
+STOW_PACKAGES=(nvim tmux git alacritty wezterm bash zsh agents claude codex shell scripts ssh tuicr)
 
 # Platform-specific requirements. Registering them up front (rather than while
 # installing) keeps 'manual' and 'check' honest about what this host needs.
@@ -432,7 +432,9 @@ stow_packages() {
 		echo "→ stow $pkg"
 		local flags=(--restow --target="$HOME" --dir="$DOTFILES_DIR" --ignore='__pycache__')
 		# Keep runtime state and secrets outside the repo.
-		[[ "$pkg" == claude || "$pkg" == codex || "$pkg" == rtk || "$pkg" == ssh ]] && flags+=(--no-folding)
+		case "$pkg" in
+		claude | codex | rtk | ssh | tuicr) flags+=(--no-folding) ;;
+		esac
 		[[ "$pkg" == claude ]] && flags+=(--ignore='settings\.json')
 		[[ "$pkg" == codex ]] && flags+=(--ignore='config\.toml')
 		stow "${flags[@]}" "$pkg"
