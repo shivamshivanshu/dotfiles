@@ -29,8 +29,8 @@ _prompt_precmd() {
 }
 add-zsh-hook preexec _prompt_preexec
 add-zsh-hook precmd _prompt_precmd
-zstyle ':vcs_info:git:*' formats ' %F{blue}git:(%F{red}%b%F{blue})%f'
-zstyle ':vcs_info:git:*' actionformats ' %F{blue}git:(%F{red}%b|%a%F{blue})%f'
+zstyle ':vcs_info:git:*' formats ' %F{white}%b%f'
+zstyle ':vcs_info:git:*' actionformats ' %F{white}%b%f %F{yellow}(%a)%f'
 setopt PROMPT_SUBST
 PROMPT='%(?.%B%F{green}➜%f%b .%B%F{red}➜%f%b ) ${_prompt_remote}%F{cyan}%c%f${vcs_info_msg_0_}${_prompt_duration} '
 
