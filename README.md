@@ -163,8 +163,8 @@ Installer regression test (stubs brew/cargo/go/sudo):
 ## Managing symlinks manually
 
 Run from the repo root, and only for plain packages (nvim, tmux, git,
-wezterm, …). `agents`, `claude`, `codex`, `rtk`, `ssh` and `zsh` need `link`'s flags or
-pre-stow handling — a bare `stow claude` would link `settings.json`. Run
+wezterm, …). `agents`, `claude`, `codex`, `rtk`, `ssh`, `tuicr` and `zsh` need
+`link`'s flags or pre-stow handling. A bare `stow claude` would link `settings.json`. Run
 `link` once first, or `mkdir -p ~/.config ~/.local/bin`, so Stow does not fold
 those directories into the repo.
 
@@ -174,6 +174,10 @@ stow -Rt ~ nvim                        # restow (after adding or deleting files)
 stow -Dt ~ nvim                        # uninstall
 stow -nvt ~ nvim                       # dry-run + verbose
 ```
+
+For tuicr alone, merge any settings you want to keep from an existing regular
+`~/.config/tuicr/config.toml` into the tracked file and move the old file aside.
+Then run `stow --no-folding -t ~ tuicr` to link only `config.toml`.
 
 If Stow complains that a target already exists as a real file, either back it
 up and remove it, or use `stow --adopt` to absorb it into the repo. `--adopt`
