@@ -21,7 +21,7 @@ STATE_GLYPHS = {"busy": "●", "done": "✓", "waiting": "◐"}
 STATE_STYLES = {
     "busy": "fg=#282828,bg=#d79921,bold",
     "done": "fg=#282828,bg=#689d6a,bold",
-    "waiting": "fg=#282828,bg=#cc241d,bold",
+    "waiting": "fg=#1d2021,bg=#fb4934,bold",
 }
 TOAST_VIA_ENV = "CLAUDE_NOTIFY_TOAST_VIA"
 TOAST_VIA_HOOK_OUTPUT = "hook-output"
