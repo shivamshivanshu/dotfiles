@@ -36,5 +36,5 @@ actions.map("n", "[c", "git.prev_hunk")
 return {
 	"lewis6991/gitsigns.nvim",
 	event = require("shivam.util.events").BUF_OPEN,
-	opts = {},
+	opts = { current_line_blame = true },
 }

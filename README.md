@@ -438,7 +438,8 @@ Commands: `:ToggleDiagnostics`, `:ToggleDiagnosticVirtualText`,
 | `<leader>gp` | Preview hunk |
 | `<leader>gu` | Reset hunk |
 
-Commands: `:ToggleGitBlame` (inline blame for current line), `:CopyCommitHash` (hash of current line).
+Inline blame for the current line is on by default. `:ToggleGitBlame` toggles it,
+and `:CopyCommitHash` copies the current line's commit hash.
 
 #### Treesitter
 
