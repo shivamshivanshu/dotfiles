@@ -39,7 +39,6 @@ return {
 		dependencies = { "mason.nvim" },
 		opts = {
 			ensure_installed = {
-				"stylua",
 				"clang-format",
 				"prettier",
 				"ruff",

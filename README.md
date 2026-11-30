@@ -157,6 +157,9 @@ hunks formatted too — re-stage with `git add -p`. If it reformats anything it
 aborts the commit: review, `git add`, commit again. A missing `stylua` or
 `shfmt` fails every commit that touches those files.
 
+Neovim and the Git hook use StyLua from `PATH`. If an existing Neovim setup
+has a Mason copy, run `:MasonUninstall stylua` once to remove it.
+
 Installer regression test (stubs brew/cargo/go/sudo):
 `tests/install_functions_test.sh`.
 
