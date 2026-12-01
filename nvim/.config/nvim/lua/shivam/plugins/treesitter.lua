@@ -35,6 +35,7 @@ local parsers = {
 	"go",
 	"gomod",
 	"gosum",
+	"haskell",
 }
 
 return {

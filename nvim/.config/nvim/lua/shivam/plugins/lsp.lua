@@ -219,6 +219,7 @@ return {
 				"iwe",
 				"gopls",
 				"rust_analyzer",
+				"hls",
 			})
 		end,
 	},
