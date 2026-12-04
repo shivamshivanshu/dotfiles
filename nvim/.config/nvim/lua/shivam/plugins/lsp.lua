@@ -1,7 +1,16 @@
 local actions = require("shivam.util.actions")
 
+vim.diagnostic.config({
+	virtual_text = function(_, bufnr)
+		return vim.bo[bufnr].filetype == "rust"
+	end,
+})
+
 actions.add("toggle.diagnostic_virtual_text", function()
 	local current = vim.diagnostic.config().virtual_text
+	if type(current) == "function" then
+		current = current(nil, vim.api.nvim_get_current_buf())
+	end
 	local enabled = current ~= false and current ~= nil
 	vim.diagnostic.config({ virtual_text = not enabled })
 	vim.notify("Diagnostic virtual_text: " .. tostring(not enabled))
@@ -209,6 +218,7 @@ return {
 				"ltex_plus",
 				"iwe",
 				"gopls",
+				"rust_analyzer",
 			})
 		end,
 	},
