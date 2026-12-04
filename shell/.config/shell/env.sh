@@ -12,3 +12,4 @@ export PATH
 
 export COLORTERM=truecolor
 export EDITOR=nvim VISUAL=nvim
+export BAT_THEME="${BAT_THEME:-gruvbox-dark}"
