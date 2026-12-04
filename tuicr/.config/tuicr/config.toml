@@ -89,7 +89,7 @@ ignore_whitespace = false
 
 # Choose how local Git diffs are generated. "cli" uses Git and its diff
 # settings. Options are "libgit2" and "cli".
-backend = "libgit2"
+backend = "cli"
 
 # Navigation and comments
 
