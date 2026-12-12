@@ -11,7 +11,7 @@ Modes:
                           (pkg-manager auto-detected if omitted)
   link                    Only create symlinks via GNU Stow (skip package install)
   check                   Verify every required command is available (no changes)
-  update                  Update installed Cargo tools and Homebrew WezTerm
+  update                  Update installed crates.io tools and Homebrew WezTerm
 
 Supported package managers: brew (macOS), dnf (Linux)
 EOF
@@ -60,7 +60,6 @@ SYSTEM_PACKAGES=(
 	"go:go"
 )
 
-CARGO_UPDATER="cargo-install-update:cargo-update"
 CARGO_PACKAGES=(
 	"atuin:atuin"
 	"stylua:stylua"
@@ -77,7 +76,7 @@ CARGO_PACKAGES=(
 	"iwe:iwe"
 	"iwes:iwes"
 	"rtk:git+https://github.com/rtk-ai/rtk"
-	"$CARGO_UPDATER"
+	"cargo-install-update:cargo-update"
 )
 
 GO_PACKAGES=(
@@ -309,11 +308,22 @@ update_wezterm() {
 	fi
 }
 
-update_tools() {
+update_cargo_tools() (
 	ensure_cargo
-	install_missing cargo cargo_install "$CARGO_UPDATER"
+	local root="$HOME/.local" installed package version source
+	local -a packages=()
+	installed="$(cargo +stable install --list --root "$root")" || return
+	while read -r package version source; do
+		[[ "$version" == v*: && -z "$source" ]] || continue
+		packages+=("$package")
+	done <<<"$installed"
+	[[ -n "${packages[0]:-}" ]] || return 0
+	cargo +stable install --root "$root" --locked --registry crates-io "${packages[@]}"
+)
+
+update_tools() {
 	local status=0
-	cargo install-update --root "$HOME/.local" --all --git || status=1
+	update_cargo_tools || status=1
 	if [[ "$OS" == Darwin ]] && command -v brew &>/dev/null; then
 		update_wezterm || status=1
 	fi

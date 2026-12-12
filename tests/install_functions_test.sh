@@ -132,34 +132,50 @@ ok "local packages cover the cargo manifest" \
 ok "local packages cover the go manifest" \
 	"$(install_local_packages | grep -c '(go: ')" "${#GO_PACKAGES[@]}"
 
-cargo-install-update() { :; }
+cargo() {
+	case "$*" in
+	"+stable install --list --root $HOME/.local")
+		printf '%s\n' 'atuin v18.16.0:' '    atuin' \
+			'rtk v1.3.0 (https://github.com/rtk-ai/rtk?tag=v1.3.0#b3693b49):' '    rtk' \
+			'stylua v2.6.0:' '    stylua'
+		;;
+	*) echo "cargo $*" ;;
+	esac
+}
 brew() {
 	case "$*" in
 	"list --cask") printf '%s\n' "$installed_cask" ;;
 	*) echo "brew $*" ;;
 	esac
 }
-cargo_update_command="cargo install-update --root $HOME/.local --all --git"
+cargo_update_command="cargo +stable install --root $HOME/.local --locked --registry crates-io atuin stylua"
 OS=Darwin
 installed_cask=wezterm@nightly
 ok "update refreshes Cargo and WezTerm nightly" \
-	"$(update_tools | tail -2)" \
+	"$(update_tools)" \
 	"$(printf '%s\n' "$cargo_update_command" 'brew upgrade --cask wezterm@nightly --greedy-latest')"
 installed_cask=wezterm
 ok "update refreshes stable WezTerm if installed" \
-	"$(update_tools | tail -1)" "brew upgrade --cask wezterm"
+	"$(update_tools)" \
+	"$(printf '%s\n' "$cargo_update_command" 'brew upgrade --cask wezterm')"
 installed_cask=other
 ok "update skips WezTerm when no cask is installed" \
-	"$(update_tools | tail -1)" "$cargo_update_command"
+	"$(update_tools)" "$cargo_update_command"
 installed_cask=wezterm@nightly
 OS=Linux
 ok "update only refreshes Cargo on Linux" \
-	"$(update_tools | tail -1)" "$cargo_update_command"
+	"$(update_tools)" "$cargo_update_command"
 ok "WezTerm update runs after a Cargo failure and reports failure" \
 	"$(
 		OS=Darwin
-		cargo() { return 42; }
-		{ update_tools || echo "status=$?"; } | tail -2
+		cargo() {
+			if [[ "$*" == *--list* ]]; then
+				printf '%s\n' 'atuin v18.16.0:'
+			else
+				return 42
+			fi
+		}
+		update_tools || echo "status=$?"
 	)" \
 	"$(printf '%s\n' 'brew upgrade --cask wezterm@nightly --greedy-latest' 'status=1')"
 
