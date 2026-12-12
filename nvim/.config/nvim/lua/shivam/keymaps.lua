@@ -7,6 +7,11 @@ map("n", "<Esc>", "<cmd>nohlsearch<CR>") -- Clear search highlight
 map("n", "<C-d>", "<C-d>zz")
 map("n", "<C-u>", "<C-u>zz")
 
+local multicursor_namespace = vim.api.nvim_create_namespace("nvim.multicursor")
+map("n", "<leader>mc", function()
+	vim.api.nvim_buf_clear_namespace(0, multicursor_namespace, 0, -1)
+end, { desc = "Clear multicursors" })
+
 -- Buffers
 actions.add("buf.delete", function()
 	require("mini.bufremove").delete(0)

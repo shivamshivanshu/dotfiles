@@ -346,6 +346,7 @@ Leader: `Space`; localleader: `\`. `<leader>sk` searches the live keymaps.
 | Keys | Action |
 |------|--------|
 | `<Esc>` | Clear search highlight |
+| `<leader>mc` | Clear multicursors |
 | `<leader>t` | Open terminal |
 | `<Esc><Esc>` | Exit terminal mode |
 | `<leader>cp` | Copy absolute path |
