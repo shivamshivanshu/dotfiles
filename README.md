@@ -82,6 +82,7 @@ cd ~/dotfiles
 ./install_dotfiles.sh link     # link only, no package installs
 ./install_dotfiles.sh manual   # print the dependency manifest
 ./install_dotfiles.sh check    # verify the manifest's commands and minimum versions
+./install_dotfiles.sh update   # update Cargo tools and Homebrew WezTerm (including nightly)
 ```
 
 - `auto` installs the manifest's system packages, bootstraps rustup when

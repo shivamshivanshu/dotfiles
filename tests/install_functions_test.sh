@@ -132,6 +132,37 @@ ok "local packages cover the cargo manifest" \
 ok "local packages cover the go manifest" \
 	"$(install_local_packages | grep -c '(go: ')" "${#GO_PACKAGES[@]}"
 
+cargo-install-update() { :; }
+brew() {
+	case "$*" in
+	"list --cask") printf '%s\n' "$installed_cask" ;;
+	*) echo "brew $*" ;;
+	esac
+}
+cargo_update_command="cargo install-update --root $HOME/.local --all --git"
+OS=Darwin
+installed_cask=wezterm@nightly
+ok "update refreshes Cargo and WezTerm nightly" \
+	"$(update_tools | tail -2)" \
+	"$(printf '%s\n' "$cargo_update_command" 'brew upgrade --cask wezterm@nightly --greedy-latest')"
+installed_cask=wezterm
+ok "update refreshes stable WezTerm if installed" \
+	"$(update_tools | tail -1)" "brew upgrade --cask wezterm"
+installed_cask=other
+ok "update skips WezTerm when no cask is installed" \
+	"$(update_tools | tail -1)" "$cargo_update_command"
+installed_cask=wezterm@nightly
+OS=Linux
+ok "update only refreshes Cargo on Linux" \
+	"$(update_tools | tail -1)" "$cargo_update_command"
+ok "WezTerm update runs after a Cargo failure and reports failure" \
+	"$(
+		OS=Darwin
+		cargo() { return 42; }
+		{ update_tools || echo "status=$?"; } | tail -2
+	)" \
+	"$(printf '%s\n' 'brew upgrade --cask wezterm@nightly --greedy-latest' 'status=1')"
+
 # pre_install_setup adds the platform's extra package sources.
 brew() { echo "brew $*"; }
 OS=Darwin

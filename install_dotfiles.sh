@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
 	cat <<EOF
-Usage: $0 <manual|auto|link|check> [package-manager]
+Usage: $0 <manual|auto|link|check|update> [package-manager]
 
 Modes:
   manual                  List the required command/dependency manifest (no changes)
@@ -11,6 +11,7 @@ Modes:
                           (pkg-manager auto-detected if omitted)
   link                    Only create symlinks via GNU Stow (skip package install)
   check                   Verify every required command is available (no changes)
+  update                  Update installed Cargo tools and Homebrew WezTerm
 
 Supported package managers: brew (macOS), dnf (Linux)
 EOF
@@ -24,7 +25,7 @@ MODE="${1:-}"
 
 PKG_MANAGER=""
 case "$MODE" in
-manual | link | check) ;;
+manual | link | check | update) ;;
 auto)
 	PKG_MANAGER="${1:-}"
 	[[ $# -gt 0 ]] && shift
@@ -59,6 +60,7 @@ SYSTEM_PACKAGES=(
 	"go:go"
 )
 
+CARGO_UPDATER="cargo-install-update:cargo-update"
 CARGO_PACKAGES=(
 	"atuin:atuin"
 	"stylua:stylua"
@@ -75,7 +77,7 @@ CARGO_PACKAGES=(
 	"iwe:iwe"
 	"iwes:iwes"
 	"rtk:git+https://github.com/rtk-ai/rtk"
-	"cargo-install-update:cargo-update"
+	"$CARGO_UPDATER"
 )
 
 GO_PACKAGES=(
@@ -297,6 +299,27 @@ install_local_packages() {
 	install_missing go go_install "${GO_PACKAGES[@]}"
 }
 
+update_wezterm() {
+	local installed_casks
+	installed_casks="$(brew list --cask)" || return
+	if grep -Fxq 'wezterm@nightly' <<<"$installed_casks"; then
+		brew upgrade --cask wezterm@nightly --greedy-latest
+	elif grep -Fxq 'wezterm' <<<"$installed_casks"; then
+		brew upgrade --cask wezterm
+	fi
+}
+
+update_tools() {
+	ensure_cargo
+	install_missing cargo cargo_install "$CARGO_UPDATER"
+	local status=0
+	cargo install-update --root "$HOME/.local" --all --git || status=1
+	if [[ "$OS" == Darwin ]] && command -v brew &>/dev/null; then
+		update_wezterm || status=1
+	fi
+	return "$status"
+}
+
 ##### Plugins and git hooks #####
 
 install_tpm() {
@@ -466,5 +489,8 @@ link)
 check)
 	check_requirements
 	echo "All required commands are available."
+	;;
+update)
+	update_tools
 	;;
 esac
