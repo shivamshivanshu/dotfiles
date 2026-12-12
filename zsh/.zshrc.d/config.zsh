@@ -24,7 +24,7 @@ _prompt_precmd() {
 		fi
 	fi
 	_prompt_started_at=""
-	printf '\e[1 q'
+	printf '\e[2 q'
 	return "$exit_status"
 }
 add-zsh-hook preexec _prompt_preexec

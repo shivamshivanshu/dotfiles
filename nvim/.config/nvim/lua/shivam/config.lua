@@ -50,7 +50,7 @@ vim.o.confirm = true
 
 vim.o.termguicolors = true
 
-vim.opt.guicursor = "a:block-blinkwait300-blinkon500-blinkoff500"
+vim.opt.guicursor = "a:block-blinkon0"
 
 vim.opt.clipboard = "unnamedplus"
 
