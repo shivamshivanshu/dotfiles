@@ -327,7 +327,7 @@ Needed wherever the distro nvim is below 0.12.0 (EL9 ships 0.8.0, Ubuntu
 cmake, gettext and a C compiler (upstream `BUILD.md` lists the rest).
 
 ```bash
-git clone --depth 1 --branch v0.12.6 https://github.com/neovim/neovim ~/src/neovim   # any tag >= v0.12.0
+git clone --depth 1 --branch v0.13.0 https://github.com/neovim/neovim ~/src/neovim   # any tag >= v0.12.0
 cd ~/src/neovim
 make distclean   # only when rebuilding an existing tree
 make CMAKE_BUILD_TYPE=Release \

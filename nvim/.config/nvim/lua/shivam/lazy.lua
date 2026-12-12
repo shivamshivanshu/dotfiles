@@ -27,6 +27,7 @@ require("lazy").setup("shivam.plugins", {
 				"tarPlugin",
 				"tohtml",
 				"tutor",
+				"zip",
 				"zipPlugin",
 				"netrwPlugin", -- Using oil.nvim instead
 			},
