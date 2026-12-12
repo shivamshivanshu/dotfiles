@@ -17,13 +17,17 @@ while IFS= read -r -d '' file; do
 	[[ -f "$file" ]] || continue
 
 	case "$file" in
+	*.zsh | */.zshrc* | */.zshenv)
+		require_formatter zsh zsh
+		zsh -n "$file"
+		;;
 	*.lua)
 		require_formatter stylua stylua
 		before_format+=("$(cksum "$file")")
 		stylua "$file"
 		formatted+=("$file")
 		;;
-	*.sh | *.bash | *.zsh | */.bashrc* | */.zshrc* | .githooks/*)
+	*.sh | *.bash | */.bashrc* | .githooks/*)
 		require_formatter shfmt shfmt
 		before_format+=("$(cksum "$file")")
 		shfmt -w "$file"

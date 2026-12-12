@@ -39,15 +39,15 @@ _shell_init_cache="${XDG_CONFIG_HOME:-$HOME/.config}/shell/init-cache.sh"
 unset _shell_init_cache
 
 #### fzf
-_cache_init fzf "$HOME/.cache/fzf-init.zsh" fzf --zsh
+_cache_init fzf "${XDG_CACHE_HOME:-$HOME/.cache}/fzf-init.zsh" fzf --zsh
 
 _source_shell_modules fzf alias worktree
 
 #### zoxide
-_cache_init zoxide "$HOME/.cache/zoxide-init.zsh" zoxide init zsh
+_cache_init zoxide "${XDG_CACHE_HOME:-$HOME/.cache}/zoxide-init.zsh" zoxide init zsh
 
 #### direnv
-_cache_init direnv "$HOME/.cache/direnv-init.zsh" direnv hook zsh
+_cache_init direnv "${XDG_CACHE_HOME:-$HOME/.cache}/direnv-init.zsh" direnv hook zsh
 
 #### autosuggestions
 if [[ -f "${HOME}/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
@@ -57,4 +57,4 @@ fi
 
 #### atuin
 # Loaded last so its Ctrl+R binding wins over fzf-history-widget.
-_cache_init atuin "$HOME/.cache/atuin-init.zsh" atuin init zsh --disable-up-arrow
+_cache_init atuin "${XDG_CACHE_HOME:-$HOME/.cache}/atuin-init.zsh" atuin init zsh --disable-up-arrow

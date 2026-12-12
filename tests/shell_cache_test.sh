@@ -64,7 +64,7 @@ printf '#compdef choice_b\n' >"$fixture/secure/b/_shared"
 printf '#compdef insecure_case\n' >"$fixture/insecure/path/_insecure"
 chmod o+w "$fixture/insecure/path"
 # Exercise the real startup block without sourcing the host's modular configs.
-sed '/#### Source modular configs/,$d' "$repo/zsh/.zshrc.user" >"$fixture/completion.zsh"
+cp "$repo/zsh/.zshrc.d/completion.zsh" "$fixture/completion.zsh"
 cat >"$fixture/start.zsh" <<'SCRIPT'
 fixture=$1
 fpath=("$fixture/secure/a" "$fixture/secure/b" "$fixture/parent/path" "$fixture/insecure/path" "$fixture/late" "${fpath[@]}")
@@ -93,9 +93,11 @@ source "$fixture/completion.zsh"
 print -r -- "$_comp_dumpfile|${_comps[choice_a]}|${_comps[choice_b]}|${_comps[insecure_case]}|${_comps[added]}|${_comps[replacement]}|${_comps[late]}"
 SCRIPT
 start() { zsh -f "$fixture/start.zsh" "$fixture"; }
-dump="$XDG_CACHE_HOME/zsh/zcompdump"
 : >"$COMPLETION_LOG"
-same "$(start)" "$dump|_shared|||||"
+first=$(start)
+dump=${first%%|*}
+[[ "$dump" == "$XDG_CACHE_HOME/zsh/"*/zcompdump ]]
+same "$first" "$dump|_shared|||||"
 same "$(cat "$COMPLETION_LOG")" $'audit\ncompile'
 [[ -s "$dump" && -s "$dump.zwc" && -s "$dump.sig" ]]
 : >"$COMPLETION_LOG"
@@ -112,7 +114,18 @@ printf '#compdef replacement\n' >"$fixture/secure/a/_replacement"
 rm "$fixture/secure/a/_added"
 same "$(start)" "$dump|_shared||||_replacement|"
 same "$(cat "$COMPLETION_LOG")" $'audit\ncompile\naudit\ncompile'
-same "$(REVERSE_FPATH=1 start)" "$dump||_shared|||_replacement|"
+: >"$COMPLETION_LOG"
+reverse=$(REVERSE_FPATH=1 start)
+reverse_dump=${reverse%%|*}
+[[ "$reverse_dump" != "$dump" ]]
+same "$reverse" "$reverse_dump||_shared|||_replacement|"
+[[ -s "$reverse_dump" && -s "$reverse_dump.zwc" && -s "$reverse_dump.sig" ]]
+same "$(cat "$COMPLETION_LOG")" $'audit\ncompile'
+: >"$COMPLETION_LOG"
+same "$(start)" "$dump|_shared||||_replacement|"
+same "$(REVERSE_FPATH=1 start)" "$reverse"
+same "$(start)" "$dump|_shared||||_replacement|"
+[[ ! -s "$COMPLETION_LOG" ]]
 mkdir "$fixture/late"
 printf '#compdef late\n' >"$fixture/late/_late"
 same "$(start)" "$dump|_shared||||_replacement|_late"

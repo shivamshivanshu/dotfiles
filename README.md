@@ -152,12 +152,13 @@ any of this.
 
 `auto` and `link` set `core.hooksPath` to `.githooks` (undo:
 `git config --unset core.hooksPath`). Its pre-commit hook runs `stylua` on
-staged `*.lua` files and `shfmt -w` on staged `*.sh`, `*.bash`, `*.zsh`,
-`.bashrc*`, `.zshrc*` and `.githooks/*` files (so not `zsh/.zshenv`). It
+staged `*.lua` files and `shfmt -w` on staged `*.sh`, `*.bash`,
+`.bashrc*` and `.githooks/*` files. It checks `*.zsh`, `.zshrc*` and
+`.zshenv` files with `zsh -n`. It
 formats the working-tree copy, so a partially staged file gets its unstaged
 hunks formatted too — re-stage with `git add -p`. If it reformats anything it
-aborts the commit: review, `git add`, commit again. A missing `stylua` or
-`shfmt` fails every commit that touches those files.
+aborts the commit: review, `git add`, commit again. A missing `stylua`,
+`shfmt` or `zsh` fails every commit that touches the corresponding files.
 
 Neovim and the Git hook use StyLua from `PATH`. If an existing Neovim setup
 has a Mason copy, run `:MasonUninstall stylua` once to remove it.
