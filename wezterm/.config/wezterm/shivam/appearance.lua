@@ -22,10 +22,11 @@ function M.apply(config)
 	config.font_size = 12.5
 
 	config.window_padding = { left = 8, right = 8, top = 6, bottom = 6 }
+	if wezterm.target_triple:find("apple-darwin", 1, true) then
+		config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
+	end
 
 	config.default_cursor_style = "SteadyBlock"
-	config.window_background_opacity = 0.97
-	config.macos_window_background_blur = 20
 end
 
 return M
