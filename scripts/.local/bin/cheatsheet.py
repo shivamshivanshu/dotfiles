@@ -410,12 +410,75 @@ def parse_plugin_defaults(_root: Path) -> Tool:
     )
 
 
+# tuicr's built-in keys (0.31); `<leader>` is substituted from its config.
+_TUICR_DEFAULTS: List[Tuple[str, List[Row]]] = [
+    ("start (from the repo root)", [
+        ("tuicr", "pick a target: staged, unstaged or commits", ""),
+        ("tuicr -w", "review uncommitted changes", ""),
+        ("tuicr -r <revset>", "review a commit or range, e.g. -r HEAD", ""),
+        ("tuicr -p <path>", "limit any review to one file or directory", ""),
+    ]),
+    ("layout", [
+        ("<Tab> / <S-Tab>", "cycle focus: files, comments, diff, commits", ""),
+        ("<leader>h/j/k/l", "move focus left / down / up / right", ""),
+        ("<leader>e / <leader>f / <leader>s", "toggle file list / single-file view / commit selector", ""),
+        (":diff", "switch side-by-side and unified", ""),
+    ]),
+    ("navigate", [
+        ("j k / C-d C-u / g G", "scroll / half page / first or last file", ""),
+        ("} / {", "next / previous file", ""),
+        ("] / [", "next / previous hunk", ""),
+        ("m / M", "next / previous comment", ""),
+        ("/ then n N", "search the diff", ""),
+        ("<CR>", "expand hidden context between hunks; in file list or commits: toggle", ""),
+        ("<Space>", "collapse / expand the file (diff) or directory (file list)", ""),
+        ("o / O", "expand / collapse all directories", ""),
+        ("<leader>p / e", "file picker / open the file in $EDITOR", ""),
+    ]),
+    ("comment", [
+        ("c / C / <leader>c", "comment on line / file / whole review", ""),
+        ("v or V, move, c", "comment on a line range", ""),
+        ("<Esc> then <Tab>", "cycle the comment type (vim mode: Normal only)", ""),
+        ("<C-s> / <A-CR>", "save the comment", ""),
+        ("i / dd", "edit / delete the comment at cursor", ""),
+        (":summary", "list every pending comment", ""),
+    ]),
+    ("progress and finish", [
+        ("r / R", "mark file / hunk reviewed", ""),
+        ("( / )", "step through commits one at a time", ""),
+        (":q / q", "quit; comments are already saved", ""),
+        ("?", "every key in the app", ""),
+    ]),
+]
+
+_TUICR_LEADER_RE = re.compile(r'^leader\s*=\s*"(.)"', re.M)
+_TUICR_TYPE_RE = re.compile(r'\{\s*id\s*=\s*"([^"]+)"')
+
+
+def parse_tuicr(root: Path) -> Tool:
+    config = (root / "tuicr" / ".config" / "tuicr" / "config.toml").read_text()
+    leader_match = _TUICR_LEADER_RE.search(config)
+    leader = leader_match.group(1) if leader_match else ";"
+    shown_leader = "<Space>" if leader == " " else leader
+    sections = [
+        Section(ctx, [(key.replace("<leader>", shown_leader), action, desc) for key, action, desc in rows])
+        for ctx, rows in _TUICR_DEFAULTS
+    ]
+    types = _TUICR_TYPE_RE.findall(config)
+    notes = ["tuicr's built-in keys, hand-kept for tuicr 0.31; leader and comment types come from its config."]
+    if types:
+        notes.append(f"Comment types (first is the default): {', '.join(types)}, then untyped.")
+    notes.append('Agent loop: quit tuicr, then tell the agent "I left reviews in tuicr" (tuicr skill).')
+    return Tool("tuicr", sections, notes=notes)
+
+
 PARSERS: List[Tuple[str, Callable[[Path], Tool]]] = [
     ("tmux", parse_tmux),
     ("shell", parse_shell),
     ("wezterm", parse_wezterm),
     ("nvim", parse_nvim),
     ("nvim plugin defaults", parse_plugin_defaults),
+    ("tuicr", parse_tuicr),
 ]
 
 

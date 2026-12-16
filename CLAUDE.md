@@ -95,7 +95,8 @@ system dirs on PATH:
   tmux.conf, alias.sh, worktree.sh functions, fzf.sh and keybinds.zsh binds, and wezterm
   keys.lua; nothing parses aerospace.toml (TODO.md). nvim global binds come from a headless
   instance, so a config restructure can break the dump silently; buffer-local plugin binds are
-  the hand-kept `_PLUGIN_DEFAULTS` table. Keep `desc`s.
+  the hand-kept `_PLUGIN_DEFAULTS` table, and tuicr's built-in keys the hand-kept `_TUICR_DEFAULTS`
+  (leader and comment types read from its config; recheck on a tuicr upgrade). Keep `desc`s.
 
 ## Shell startup files — who owns what
 zsh order: `/etc/zshenv`, `~/.zshenv`, `/etc/zprofile`, `~/.zprofile`, `/etc/zshrc`, `~/.zshrc`,
