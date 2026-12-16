@@ -107,17 +107,25 @@ mouse = true
 mouse_scroll_lines = 3
 
 # Enable Vim modal editing in the comment box. Options are true and false.
-comment_vim = false
+comment_vim = true
 
 # Insert this many spaces per Tab in Vim-mode comments.
 comment_tab_width = 4
 
 # Allow bare q to quit when enabled. The :q command works either way.
 # Options are true and false.
-q_quits = false
+q_quits = true
 
 # Label local comments with this name.
-username = "user"
+username = "shivam"
+
+# Classify comments. Tab cycles them in the comment box and the first is the
+# default. Agents read `definition` and act on comment_type.
+comment_types = [
+  { id = "issue", color = "red", definition = "must be fixed before this lands" },
+  { id = "nit", color = "yellow", definition = "minor style or naming; fix it or explain why not" },
+  { id = "question", color = "cyan", definition = "answer it; change code only if the answer exposes a problem" },
+]
 
 # Override the automatic clipboard detection with a list of methods. Options
 # are "arboard", "pbcopy", "subprocess", and "osc52", tried in list order.
@@ -128,9 +136,9 @@ username = "user"
 # Check for changes to saved review state every second. Use 0 to disable.
 review_watch_interval_ms = 1000
 
-# Refresh local diffs manually with :e. A positive value enables polling in
-# milliseconds.
-diff_watch_interval_ms = 0
+# Re-read local diffs this often in milliseconds, so edits show without :e.
+# Use 0 to refresh manually.
+diff_watch_interval_ms = 1000
 
 # Check for new tuicr releases on startup. Options are true and false.
 no_update_check = false
