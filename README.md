@@ -47,9 +47,14 @@ panel list, `Enter` jumps to an agent and `q` closes the panel.
 
 The panel hides while detached, in windows shared across sessions, or when
 the window is zoomed, has synchronized panes or is under 115 columns wide.
-It returns when those conditions clear. Continuum saves the layout every
-15 minutes, so an automatic snapshot can include the sidebar. Toggle it
-off before a manual save to keep the extra pane out of that snapshot.
+It returns when those conditions clear. With the [local monitor
+update](INSTALL.md#optional-tmux-notifications), press `a` in the list to
+show only waiting requests and unseen completions.
+
+Continuum saves every 15 minutes. The local monitor update briefly hides the
+panel during those saves and when you press `Ctrl-A Ctrl-S`. This excludes
+the panel from restored layouts and scrollback on either side. Your real
+Claude and Codex panes remain in the save.
 
 Older plugin versions still open a popup. Close it with `q` or `Ctrl-A B`
 before moving between panes.

@@ -109,6 +109,21 @@ or newer. To update an existing checkout, press `Ctrl-A U` and enter
 The panel starts off. Press `Ctrl-A B` to toggle the right split and use
 `Ctrl-h/j/k/l` to move between panes.
 
+The attention filter, sidebar settings and snapshot protection require the
+local, unpublished monitor update. TPM updates alone cannot fetch it yet.
+Load the monitor after tmux-resurrect. With `@agent-monitor-resurrect on`,
+the monitor briefly hides its panel during Continuum saves and the standard
+`Ctrl-A Ctrl-S` save. Check that both use `agent-monitor-resurrect`.
+
+```bash
+tmux show -gv @resurrect-save-script-path
+tmux list-keys -T prefix | grep -E '[[:space:]]C-s[[:space:]]'
+```
+
+Calling the upstream save script directly bypasses protection. Custom
+bindings stay in place. Close the panel yourself before using a save path
+that bypasses the monitor. Existing backups remain unchanged.
+
 Screen detection works on its own. For prompt and completion events and
 WezTerm alerts, install the monitor's hooks once per agent.
 

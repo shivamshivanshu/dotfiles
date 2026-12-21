@@ -331,6 +331,9 @@ ok "TPM registers the published agent monitor once" \
 ok "tmux opts into the per-session agent panel" \
 	"$(grep -F 'set -g @agent-monitor-side-mode ' "$REPO/tmux/.tmux.conf")" "set -g @agent-monitor-side-mode 'session'"
 
+ok "tmux protects both manual and automatic saves" \
+	"$(grep -F 'set -g @agent-monitor-resurrect ' "$REPO/tmux/.tmux.conf")" "set -g @agent-monitor-resurrect 'on'"
+
 mkdir -p "$HOME/.config/herdr"
 herdr_config="$HOME/.config/herdr/config.toml"
 printf 'machine local\n' >"$herdr_config"
