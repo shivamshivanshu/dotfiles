@@ -73,7 +73,7 @@ git clone -q --bare "$first" "$tmp/origin"
 git remote add origin "$tmp/origin"
 git -C "$tmp/origin" update-ref refs/heads/next "$initial"
 git -C "$tmp/origin" symbolic-ref HEAD refs/heads/next
-git update-ref refs/remotes/origin/main "$latest"
+git update-ref refs/remotes/origin/main "$initial"
 git update-ref refs/remotes/origin/remote "$initial"
 git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
 gwt local
@@ -86,32 +86,50 @@ cd "$first"
 gwt feature/foo
 same "$(git rev-parse HEAD)" "$latest"
 slash_path="$PWD"
+same "$slash_path" "$LOCAL_WORKTREE_ROOT/same/feature/foo"
 cd "$first"
 gwt feature-foo
-hyphen_path="$PWD"
-[[ "$slash_path" != "$hyphen_path" ]]
+same "$PWD" "$LOCAL_WORKTREE_ROOT/same/feature-foo"
+gwt -c specified local
+same "$PWD" "$LOCAL_WORKTREE_ROOT/same/specified"
+same "$(git rev-parse HEAD)" "$initial"
+same "$(git for-each-ref --format='%(upstream:short)' refs/heads/specified)" ''
+gwt -c fresh
+same "$PWD" "$LOCAL_WORKTREE_ROOT/same/fresh"
+same "$(git rev-parse HEAD)" "$latest"
+same "$(git for-each-ref --format='%(upstream:short)' refs/heads/fresh)" ''
+reject gwt -c -t split-flags
+gwt -ct tracked
+same "$(git rev-parse HEAD)" "$latest"
+same "$(git rev-parse --abbrev-ref '@{upstream}')" origin/main
+gwt -ct tracked-local local
+same "$(git rev-parse HEAD)" "$initial"
+same "$(git rev-parse --abbrev-ref '@{upstream}')" origin/local
+[[ ! -e "$first/.git/FETCH_HEAD" ]]
 cd "$second"
-gwt feature/foo
+reject gwt -ct no-upstream
+reject git show-ref --verify refs/heads/no-upstream
+git remote add -t other origin "$tmp/origin"
+git update-ref refs/remotes/origin/main HEAD
+reject gwt -ct stale-upstream
+reject git show-ref --verify refs/heads/stale-upstream
+[[ ! -e "$LOCAL_WORKTREE_ROOT/same/stale-upstream" ]]
+gwt -c feature/bar
 second_path="$PWD"
-[[ "$slash_path" != "$second_path" ]]
-gwt -c specified HEAD~0
+same "$second_path" "$LOCAL_WORKTREE_ROOT/same/feature/bar"
 same "$(git rev-parse HEAD)" "$(git -C "$second" rev-parse HEAD)"
 cd "$first"
-gwt -c fresh
-same "$(git rev-parse HEAD)" "$initial"
-same "$(git symbolic-ref refs/remotes/origin/HEAD)" refs/remotes/origin/main
-[[ ! -e "$first/.git/FETCH_HEAD" ]]
-git symbolic-ref --delete refs/remotes/origin/HEAD
-gwt -c fresh-again
-same "$(git rev-parse HEAD)" "$initial"
-same "$(git for-each-ref refs/gwt/)" ''
+gwt -c feature/bar/child
+nested_path="$PWD"
+same "$nested_path" "$second_path/child"
 cd "$second"
-reject gwt -c no-origin
-reject git show-ref --verify refs/heads/no-origin
-same "$(git for-each-ref refs/gwt/)" ''
 reject gwt -c missing bad-base
 reject git show-ref --verify refs/heads/missing
 reject gwt -c main HEAD
+git branch -m main trunk
+git tag refs/heads/main
+reject gwt -c no-local-main
+reject git show-ref --verify refs/heads/no-local-main
 reject gwt -c invalid ''
 reject gwt -c HEAD HEAD
 reject gwt feature/foo extra
@@ -160,6 +178,8 @@ picker_choice="$second_path"
 gwts
 same "$PWD" "$second_path"
 offered "$newline_path"
+offered "$slash_path"
+offered "$nested_path"
 reject offered "$replaced"
 ln -s "$LOCAL_WORKTREE_ROOT" "$tmp/worktree-alias"
 cd "$tmp"

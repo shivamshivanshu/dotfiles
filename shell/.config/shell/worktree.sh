@@ -12,13 +12,6 @@ _gwt_git_dir() {
 	_gwt_physical_dir "${dir%$'\n'.}"
 }
 
-_gwt_component() {
-	local LC_ALL=C label="$1" digest
-	label=${label//[^a-zA-Z0-9._-]/-}
-	digest=$(printf '%s' "$2" | git hash-object --stdin) || return
-	printf '%s-%s' "${label:0:40}" "$digest"
-}
-
 _gwt_usable() {
 	local physical git_dir backlink
 	physical=$(_gwt_physical_dir "$1") || return
@@ -57,8 +50,9 @@ _gwt_registered() {
 }
 
 _gwt_discover() {
-	local candidate common physical registered
-	while IFS= read -r -d '' candidate; do
+	local marker candidate common physical registered
+	while IFS= read -r -d '' marker; do
+		candidate=${marker%/.git}
 		common=$(_gwt_git_dir "$candidate" --git-common-dir) || continue
 		physical=$(_gwt_physical_dir "$candidate") || continue
 		while IFS= read -r -d '' registered; do
@@ -67,7 +61,7 @@ _gwt_discover() {
 				break
 			fi
 		done < <(CDPATH= cd -- "$candidate" && _gwt_registered "$common" all '' "${physical%.}")
-	done < <(find -H "$LOCAL_WORKTREE_ROOT" -mindepth 2 -maxdepth 2 -type d -print0)
+	done < <(find -H "$LOCAL_WORKTREE_ROOT" -mindepth 3 -name .git -prune -print0)
 }
 
 _gwt_pick() {
@@ -83,28 +77,14 @@ _gwt_pick() {
 	printf '%s.' "$selection"
 }
 
-_gwt_origin_head() {
-	local lockdir ref commit=''
-	lockdir=$(mktemp -d "${TMPDIR:-/tmp}/gwt.XXXXXXXX") || return
-	ref="refs/gwt/${lockdir##*/}"
-	commit=$(
-		git fetch --no-tags --no-write-fetch-head --refmap= origin "+HEAD:$ref" &&
-			git rev-parse --verify "$ref^{commit}"
-	) || commit=''
-	git update-ref -d "$ref" || commit=''
-	rmdir "$lockdir" || return
-	[[ -n "$commit" ]] || return 1
-	printf '%s\n' "$commit"
-}
-
 gwt() {
-	local create='' branch common current registered wt_path='' commit repo_label branch_label
-	if [[ "${1:-}" == -c ]]; then
-		create=yes
+	local create_flag='' upstream='' branch common current registered wt_path='' commit repo_path
+	if [[ "${1:-}" == -c || "${1:-}" == -ct ]]; then
+		create_flag=$1
 		shift
 	fi
-	if [[ -z "${1:-}" || (-z "$create" && $# -ne 1) || $# -gt 2 || ($# -eq 2 && -z "$2") ]]; then
-		echo 'usage: gwt <branch> | gwt -c <branch> [base]' >&2
+	if [[ -z "${1:-}" || (-z "$create_flag" && $# -ne 1) || $# -gt 2 || ($# -eq 2 && -z "$2") ]]; then
+		echo 'usage: gwt <branch> | gwt -c <name> [base] | gwt -ct <name> [base]' >&2
 		return 1
 	fi
 	branch=$1
@@ -114,7 +94,7 @@ gwt() {
 	fi
 	common=$(_gwt_git_dir . --git-common-dir) || return
 	common=${common%.}
-	if [[ -n "$create" ]]; then
+	if [[ -n "$create_flag" ]]; then
 		if git show-ref --verify --quiet "refs/heads/$branch"; then
 			printf 'gwt: branch already exists: %s\n' "$branch" >&2
 			return 1
@@ -122,7 +102,7 @@ gwt() {
 		if [[ $# -eq 2 ]]; then
 			commit=$(git rev-parse --verify --end-of-options "$2^{commit}") || return
 		else
-			commit=$(_gwt_origin_head) || return
+			commit=$(git show-ref --verify --hash refs/heads/main) || return
 		fi
 	else
 		current=$(_gwt_git_dir . --show-toplevel) || current=''
@@ -138,11 +118,23 @@ gwt() {
 			return
 		fi
 	fi
-	repo_label=${common%/.git}
-	repo_label=$(_gwt_component "${repo_label##*/}" "$common") || return
-	branch_label=$(_gwt_component "$branch" "$branch") || return
-	wt_path="$LOCAL_WORKTREE_ROOT/$repo_label/$branch_label"
-	if [[ -n "$create" ]]; then
+	repo_path=${common%/.git}
+	wt_path="$LOCAL_WORKTREE_ROOT/${repo_path##*/}/$branch"
+	if [[ "$create_flag" == -ct ]]; then
+		upstream="refs/remotes/origin/${2:-main}"
+		if ! git show-ref --verify --quiet "$upstream"; then
+			printf 'gwt: upstream ref does not exist: %s\n' "${upstream#refs/remotes/}" >&2
+			return 1
+		fi
+		git branch --no-track -- "$branch" "$commit" || return
+		if ! git branch --set-upstream-to="$upstream" "$branch" ||
+			! git worktree add -- "$wt_path" "$branch"; then
+			if [[ $(git show-ref --verify --hash "refs/heads/$branch") == "$commit" ]]; then
+				git branch -D -- "$branch" >/dev/null
+			fi
+			return 1
+		fi
+	elif [[ "$create_flag" == -c ]]; then
 		git worktree add -b "$branch" -- "$wt_path" "$commit" || return
 	elif git show-ref --verify --quiet "refs/heads/$branch"; then
 		git worktree add -- "$wt_path" "$branch" || return

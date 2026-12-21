@@ -290,10 +290,13 @@ with `dotenv_if_exists .env.local`.
 
 `gwt <branch>` enters an existing checkout of the branch or creates a worktree
 from the local branch, `origin/<branch>` with tracking, or the current `HEAD`,
-in that order. `gwt -c <branch> [base]` creates a new branch from a local
-revision, or fetches the current default commit from `origin` if omitted.
-New paths use readable names and unique Git hashes under
-`$LOCAL_WORKTREE_ROOT/<repo>/<branch>` (default root `~/worktree`).
+in that order. `gwt -c <name> [base]` creates a new branch from the given
+revision and defaults to local `main`. `gwt -ct <name> [base]` takes a base branch
+name to set the upstream to `origin/<base>` (`origin/main` by default).
+Creation rejects an existing branch name or a requested upstream ref that
+doesn't exist. New worktrees use `$LOCAL_WORKTREE_ROOT/<repo_name>/<name>`
+(default root `~/worktree`). A name like `feature/foo` creates nested
+directories.
 
 `gwts` uses fzf to switch between the current repository's worktrees, including
 the main checkout. Outside Git, it lists registered worktrees under the root.
