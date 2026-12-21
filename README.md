@@ -113,9 +113,22 @@ cd ~/dotfiles
 ### Optional tmux notifications
 
 Upgrading a host with a linked `~/.codex/hooks.json`? [Detach it before pulling](#updating).
-After `link` or `auto`, run the pair for each agent you use from the repo root.
-The installer leaves plugin registration to you. Both plugins call the stowed
-`~/.claude/hooks/notify.py` with Python 3.
+
+tmux loads `agent-monitor.tmux` (Python 3.9+) after TPM. It uses the first existing directory
+of `~/.tmux/plugins/tmux-agent-monitor` and `~/shivam/tmux-agent-monitor`. To
+use another checkout, export `TMUX_AGENT_MONITOR_DIR` as an absolute path
+before starting the tmux server and agents. Setting it disables fallback.
+With no checkout you get the plain theme and no agent alerts. With a checkout
+but no agent hooks, the monitor still reads pane screens.
+
+**Use one registration per agent.** For a fresh install, follow the monitor
+README for `monitor-hooks@tmux-agent-monitor`. If `tmux-notify@dotfiles` or
+user hooks already call the stowed `~/.claude/hooks/notify.py`, keep them.
+The script forwards to `bin/agent-monitor-hook` in the same checkout. Enabling
+both plugins would duplicate events and toasts.
+
+For hosts using the dotfiles compatibility plugins, these are the installation
+commands from this repo after `link` or `auto`. Skip already installed plugins.
 
 ```bash
 claude plugin marketplace add "$PWD/agent-plugins"
@@ -210,8 +223,8 @@ Pulling first would change the live hooks through the link. Stop on any error.
 
 Review `git diff HEAD -- codex/.codex/hooks.json` and reconcile any tracked edits
 before pulling. Keep machine-local entries such as Herdr in the detached copy.
-After pulling and linking, [install and verify the plugins](#optional-tmux-notifications)
-before removing duplicate hooks.
+After pulling and linking, [check the notification hooks](#optional-tmux-notifications)
+before removing duplicates.
 
 After `git pull`, rerun `./install_dotfiles.sh link`, then `check`. If
 `check` reports something missing or too old, rerun `auto` (a too-old nvim or
@@ -318,9 +331,9 @@ session-insight and teacher).
 **Hooks** — Claude's `settings.json` and Codex's `hooks.json` register
 `rtk hook` on Bash PreToolUse and `session_start.py`. The latter provisions
 the dated scratchpad and surfaces handoffs, `/wip` checkpoints and output
-styles. The [optional plugins](#optional-tmux-notifications) register `notify.py`
-to update the tmux window color block and raise a WezTerm toast on approval or input
-requests. Codex passes `--agent codex` to both scripts (notes in `~/codex_notes`).
+styles. The [optional hooks](#optional-tmux-notifications) send events to
+tmux-agent-monitor, which tracks each pane and raises WezTerm toasts on
+approval or input requests. Codex passes `--agent codex` (notes in `~/codex_notes`).
 Review Codex hooks via `/hooks` after installation or changes, even without the plugin.
 
 **One-time migration** (a host stowed before skills moved to `agents/`, e.g. after a pull):

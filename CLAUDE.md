@@ -76,19 +76,15 @@ system dirs on PATH:
   `alacritty` (unused) have none.
 - claude hooks: `python3 -m py_compile claude/.claude/hooks/*.py` first.
   `session_start.py` — pipe sample event JSON in, check `additionalContext` on stdout.
-  `notify.py` — stdout is captured, so verify via the `@claude_state` tmux window option instead.
-  Inside tmux its toast goes to `#{client_tty}`; `/dev/tty` only outside tmux (why: `emit_toast`
-  in notify.py).
-  It assumes one Claude session per tmux window: state is a window option, so a second session
-  or a nested `claude -p` in that window overwrites it — accepted.
-  Both scripts take `--agent {claude,codex}` (default `claude`). Check both variants
-  with `bash tests/notify_test.sh`. The optional `tmux-notify` plugins register the five
-  notification events in `agent-plugins/{claude,codex}/hooks/hooks.json`. Check actual
-  discovery via `claude plugin details tmux-notify@dotfiles` and Codex `/hooks`.
+  `notify.py` forwards existing `tmux-notify@dotfiles` and user hooks to tmux-agent-monitor.
+  Test checkout resolution and forwarding with `bash tests/notify_test.sh`. Set
+  `TMUX_AGENT_MONITOR_DIR` to an absolute checkout path to also exercise both agents
+  through the real launcher. Check discovery via `claude plugin details tmux-notify@dotfiles`
+  and Codex `/hooks`. Never enable these alongside `monitor-hooks@tmux-agent-monitor`.
 - codex: `imc-codex debug prompt-input x </dev/null` renders what codex is told offline
   (AGENTS.md text, skill list) and runs no hooks. Exercise trusted hooks with
-  `imc-codex` in a scratch tmux server (`tmux -f /dev/null -L cx`), reading
-  `@claude_state` there — Claude's own pane state is repainted by Claude's hooks.
+  `imc-codex` in a scratch tmux server with the monitor loaded. Check the agent pane's
+  `@am_mark` and the rendered window strip. The monitor owns state and toast tests.
 - Keybind/plugin swaps claiming parity: verify each key's *behaviour* end to end, including
   tmux/pane crossing — not just that the mapping exists.
 - After any keybind, alias, or shell-function change: `scripts/.local/bin/cheatsheet.py --dump`,

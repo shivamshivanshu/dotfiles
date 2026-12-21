@@ -7,7 +7,7 @@
   grug-far and a diffview buffer) and delete the hardcoded rows the dump now covers; keep
   any it cannot reach.
 
-- Paused toast trial in `claude/.claude/hooks/notify.py`: `CLAUDE_NOTIFY_TOAST_VIA=hook-output`
+- Paused toast trial (now in tmux-agent-monitor): `CLAUDE_NOTIFY_TOAST_VIA=hook-output`
   prints `{"terminalSequence": "<OSC 9>"}` for Claude Code to emit, instead of writing tmux's
   `#{client_tty}`. Byte capture (claude_notes/scratchpad/20261021/terminal-sequence-trial/)
   passed for a visible pane only; with `allow-passthrough on` tmux drops passthrough from a
@@ -15,7 +15,7 @@
   `allow-passthrough all` (any hidden pane can then pass raw escapes to the terminal) plus the
   visual check locally, over ssh+tmux and after a re-attach; otherwise delete the flag branch.
 
-- Unverified: the codex `PermissionRequest` hook (tmux `◐` waiting state). imc-codex rejects
+- Unverified: the Codex `PermissionRequest` toast via tmux-agent-monitor. imc-codex rejects
   `-a untrusted` ("Cannot use -a untrusted while sandboxed; sandbox escalation is disabled"), so
   no approval prompt could be raised to measure it; check on the next real codex approval.
 
