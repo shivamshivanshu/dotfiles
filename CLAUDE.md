@@ -77,7 +77,7 @@ system dirs on PATH:
 - claude hooks: `python3 -m py_compile claude/.claude/hooks/*.py` first.
   `session_start.py` — pipe sample event JSON in, check `additionalContext` on stdout.
 - tmux notifications: run `python3 -m unittest tests.test_notify` from
-  `~/.tmux/plugins/tmux-agent-monitor`. Verify the five hooks per agent via
+  `~/.tmux/plugins/tmux-agent-monitor`. Verify the six hooks per agent via
   `claude plugin details monitor-hooks@tmux-agent-monitor` and Codex `/hooks`.
 - codex: `imc-codex debug prompt-input x </dev/null` renders what codex is told offline
   (AGENTS.md text, skill list) and runs no hooks. Exercise trusted hooks with

@@ -102,6 +102,11 @@ drives the window colors and agent panel from the same pane state. It needs
 Python 3.9+. `./install_dotfiles.sh auto` installs it through TPM. On an existing
 setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
 
+TPM clones `shivamshivanshu/tmux-agent-monitor` from GitHub into
+`~/.tmux/plugins/tmux-agent-monitor`. Both agent marketplaces below use
+that checkout. You can keep a development clone elsewhere without affecting
+the running monitor.
+
 To update an existing checkout, press `Ctrl-A U`, select
 `tmux-agent-monitor` and reload with `Ctrl-A r`. Press `Ctrl-A B` to toggle
 the [session panel](README.md#tmux). Press `a` in the list to toggle the
