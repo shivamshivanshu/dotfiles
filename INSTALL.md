@@ -9,7 +9,7 @@ Already using these dotfiles? [Check the upgrade steps](#updating) before pullin
 Use Git and Homebrew on macOS, or Git, DNF and `sudo` on Linux. On other Linux
 distributions, install dependencies manually and use `link`. Check the
 [Linux prerequisites](#linux-prerequisites) first, especially on EL9 and Ubuntu.
-Install Python 3.9+ for the monitor and agent hooks. Install Claude Code and
+Install Python 3.14+ with curses for the monitor and agent hooks. Install Claude Code and
 Codex separately if you use them. [Review how existing files are handled](#existing-files)
 before installing on a configured machine.
 
@@ -98,8 +98,18 @@ git pull
 ## Optional tmux notifications
 
 [`tmux-agent-monitor`](https://github.com/shivamshivanshu/tmux-agent-monitor)
-drives the window colors and agent panel from the same pane state. It needs
-Python 3.9+. `./install_dotfiles.sh auto` installs it through TPM. On an existing
+provides the agent panel. It requires Python 3.14+ with curses. The shared
+shell config exports `TMUX_AGENT_MONITOR_PYTHON="$HOME/.local/bin/python3.14"`
+if that file is executable and the variable is unset. An empty value or
+no override selects `python3` on PATH.
+
+To choose another interpreter, export `TMUX_AGENT_MONITOR_PYTHON` as one
+executable name or an absolute path before starting tmux and your agents.
+For a running server,
+[refresh its environment](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/INSTALL.md#choosing-python)
+and restart agents from an updated shell.
+
+`./install_dotfiles.sh auto` installs the plugin through TPM. On an existing
 setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
 
 TPM clones `shivamshivanshu/tmux-agent-monitor` from GitHub into

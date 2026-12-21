@@ -13,3 +13,7 @@ export PATH
 export COLORTERM=truecolor
 export EDITOR=nvim VISUAL=nvim
 export BAT_THEME="${BAT_THEME:-gruvbox-dark}"
+
+if [[ -z "${TMUX_AGENT_MONITOR_PYTHON+x}" && -f "$HOME/.local/bin/python3.14" && -x "$HOME/.local/bin/python3.14" ]]; then
+	export TMUX_AGENT_MONITOR_PYTHON="$HOME/.local/bin/python3.14"
+fi

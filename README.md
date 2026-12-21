@@ -36,12 +36,12 @@ Press `Ctrl-A`, release it, then press the key below. Uppercase letters use Shif
 | `I` | Install missing plugins through TPM |
 
 [tmux-agent-monitor](https://github.com/shivamshivanshu/tmux-agent-monitor)
-drives both the window colors and panel from the same pane state. Screen
+shows each Claude Code and Codex pane in the sidebar. Screen
 detection works on its own. [Enable the native hooks](INSTALL.md#optional-tmux-notifications)
 for agent events and WezTerm alerts.
 
-The panel starts closed in each session. `Ctrl-A B` toggles a 34-column split
-on the right. It follows the session's current window and leaves focus in
+The 34-column panel opens on the right by default. `Ctrl-A B` toggles it
+for the session. It follows the session's current window and leaves focus in
 your work pane. Use `Ctrl-h/j/k/l` to move as usual. In either list, press
 `a` to toggle the WAIT and DONE filter, `Enter` to jump to an agent or
 `q` to close the list.
