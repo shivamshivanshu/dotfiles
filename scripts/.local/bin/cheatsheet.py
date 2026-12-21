@@ -317,8 +317,23 @@ def _wezterm_rows(text: str) -> Iterator[Row]:
 def parse_wezterm(root: Path) -> ToolContent:
     path = root / "wezterm" / ".config" / "wezterm" / "shivam" / "keys.lua"
     leader = _find_wezterm_leader(root)
+    text = path.read_text()
+    sections = [Section("keys.lua", list(_wezterm_rows(text)))]
+    if desk := re.search(r"\bM\.agent_desk\s*=\s*\{([^}]*)\}", text):
+        labels = {
+            "menu": "Fuzzy action menu",
+            "attention": "Focus waiting or unread work",
+            "back": "Jump back",
+            "overview": "Workspace overview",
+        }
+        rows = [
+            (f"LEADER+{key}", labels.get(action, action), "")
+            for action, key in re.findall(r"""(\w+)\s*=\s*["']([^"']+)["']""", desk.group(1))
+        ]
+        if rows:
+            sections.append(Section("Agent Desk", rows))
     return ToolContent(
-        [Section("keys.lua", list(_wezterm_rows(path.read_text())))],
+        sections,
         notes=[
             f"leader: {leader}" if leader else "leader: not set",
             f"{_WEZTERM_UNBIND_ACTION} entries (defaults unbound so tmux owns panes) are omitted.",

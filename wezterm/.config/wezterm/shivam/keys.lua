@@ -3,6 +3,19 @@ local act = wezterm.action
 
 local M = {}
 
+M.agent_desk = {
+	menu = "o",
+	attention = "a",
+	back = "b",
+	overview = "w",
+	projects = false,
+	resume = false,
+	changes = false,
+	peek = false,
+	inbox = false,
+	zen = false,
+}
+
 function M.apply(config)
 	-- Leader key, like the tmux prefix
 	config.leader = { key = "m", mods = "CTRL", timeout_milliseconds = 1000 }
