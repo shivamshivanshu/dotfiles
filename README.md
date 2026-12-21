@@ -256,8 +256,8 @@ session-insight and teacher).
 
 **Hooks** (`hooks/`, wired in `settings.json`): `session_start.py` provisions
 the dated scratchpad and surfaces handoffs, `/wip` checkpoints and output
-styles; `notify.py` keeps a per-window tmux state glyph and raises a WezTerm
-toast when Claude waits or finishes. Codex runs the same scripts with `--agent codex`
+styles. `notify.py` keeps the tmux window badge up to date and raises a WezTerm
+toast only for approval or input requests. Codex runs the same scripts with `--agent codex`
 from `codex/.codex/hooks.json` (notes root `~/codex_notes`, toast titled `Codex`), plus
 `rtk hook codex` on PreToolUse. Codex
 runs a hook only once trusted: after the first install, and after any edit of `hooks.json`

@@ -2,7 +2,7 @@
 """Claude Code / Codex notification hook.
 
 Keeps a per-window tmux state glyph current (busy/waiting/done, cleared when
-the session ends) and raises a WezTerm desktop toast on waiting and done."""
+the session ends) and raises a WezTerm desktop toast only for input requests."""
 import argparse
 import json
 import os
@@ -37,9 +37,9 @@ def read_event():
         return {}
 
 
-def format_toast(event, message, agent):
+def format_toast(event, agent):
     label = os.path.basename(event.get("cwd") or "")
-    text = message or event.get("message") or DEFAULT_MESSAGE
+    text = event.get("message") or DEFAULT_MESSAGE
     name = TOAST_TITLES[agent]
     title = f"{name} [{label}]" if label else name
     return f"{title}: {text}"
@@ -128,9 +128,9 @@ def main():
     args = parse_args()
     message = args.message
     set_tmux_window_state(message or "waiting")
-    if message in ("busy", "clear"):
+    if message is not None:
         return
-    toast = format_toast(read_event(), message, args.agent)
+    toast = format_toast(read_event(), args.agent)
     if os.environ.get(TOAST_VIA_ENV) == TOAST_VIA_HOOK_OUTPUT:
         print(json.dumps({"terminalSequence": desktop_toast(toast)}))
         return
