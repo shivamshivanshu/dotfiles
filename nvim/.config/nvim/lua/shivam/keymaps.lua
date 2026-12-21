@@ -92,6 +92,3 @@ end, { desc = "Copy commit hash for current line", cmd = "CopyCommitHash" })
 
 -- Epoch converter
 require("shivam.util.epoch").setup()
-
--- Code runner (build/run cpp & py)
-require("shivam.util.runner").setup()

@@ -540,16 +540,6 @@ the cursor, `:GrugFarAst` searches structurally with ast-grep. Inside the panel:
 | `\co` / `\ct` / `\cb` / `\ca` | diff view | Conflict hunk: choose ours / theirs / base / all |
 | `\cO` / `\cT` / `\cB` / `\cA` | diff view, file panel | Whole file: choose ours / theirs / base / all |
 
-#### Runner (C++ / Python)
-
-| Command | Action |
-|---------|--------|
-| `:Run` | Build (C++) and run the current file |
-| `:RunWithInput` | Run with `input.txt` as stdin, tee to `output.txt` |
-| `:BuildRelease` / `:BuildWithDebugInfo` | Build the `.cpp` with `-O2` / `-O0 -g` |
-| `:CleanBinary` | Remove the built binary |
-| `:OpenInput` / `:OpenOutput` | Open `input.txt` / `output.txt` in a vsplit |
-
 #### Completion (blink.cmp)
 
 | Keys | Action |
