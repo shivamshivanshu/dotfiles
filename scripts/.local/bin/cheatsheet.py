@@ -581,7 +581,7 @@ def parse_plugin_defaults(_root: Path) -> ToolContent:
     )
 
 
-# tuicr's built-in keys (0.30); `<leader>` is substituted from its config.
+# tuicr's built-in keys (0.31); `<leader>` is substituted from its config.
 _TUICR_DEFAULTS: list[Section] = [
     Section("start (from the repo root)", [
         ("tuicr", "pick a target: staged, unstaged or commits", ""),
@@ -617,7 +617,7 @@ _TUICR_DEFAULTS: list[Section] = [
     Section("progress and finish", [
         ("r / R", "mark file / hunk reviewed", ""),
         ("( / )", "step through commits one at a time", ""),
-        (":w / ZZ", "save dd deletions and r/R marks / save, copy the review and quit", "only new comments autosave"),
+        (":w / ZZ", "save review marks / save, copy the review and quit", "comment additions and deletions autosave"),
         (":q / q", "quit; :q refuses with unsaved comment changes, q asks twice", "unsaved r/R marks are dropped"),
         ("?", "every key in the app", ""),
     ]),
@@ -636,7 +636,7 @@ def parse_tuicr(root: Path) -> ToolContent:
         Section(s.title, [(key.replace("<leader>", leader), action, desc) for key, action, desc in s.rows])
         for s in _TUICR_DEFAULTS
     ]
-    notes = ["tuicr's built-in keys, hand-kept for tuicr 0.30; leader and comment types come from its config."]
+    notes = ["tuicr's built-in keys, hand-kept for tuicr 0.31; leader and comment types come from its config."]
     if types := _TUICR_TYPE_RE.findall(config):
         notes.append(f"Comment types (first is the default): {', '.join(types)}, then untyped.")
     notes.append('Agent loop: quit tuicr, then tell the agent "I left reviews in tuicr" (tuicr skill).')

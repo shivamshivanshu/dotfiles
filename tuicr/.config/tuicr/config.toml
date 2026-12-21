@@ -3,10 +3,6 @@
 # Use this theme for the interface and diff colors.
 theme = "gruvbox-dark"
 
-# Follow system light or dark mode when no explicit theme is set. Options
-# are "system", "light", and "dark".
-appearance = "system"
-
 # Choose the starting diff layout. Side-by-side puts old and new code in
 # separate panes. Options are "unified" and "side-by-side".
 diff_view = "side-by-side"
