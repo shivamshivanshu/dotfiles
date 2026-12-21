@@ -5,7 +5,7 @@ directory mirrors where its files land in `$HOME`. `STOW_PACKAGES` in
 `install_dotfiles.sh` lists the cross-platform packages, and
 `register_platform_packages()` adds the platform-only ones marked in Layout
 (`dnf` keys on `/etc/fedora-release`, so EL/Rocky do not get it). `tests/` and
-`.githooks/` are not packages.
+`.githooks/` are not packages. `agent-plugins/` holds two optional local marketplaces.
 
 ## Layout
 
@@ -36,7 +36,7 @@ claude/.claude/hooks/            → ~/.claude/hooks/
 claude/.claude/keybindings.json  → ~/.claude/keybindings.json
 claude/.claude/settings.json     ⇒ ~/.claude/settings.json (copied, not linked)
 codex/.codex/AGENTS.md           → ~/.codex/AGENTS.md  (link to agents/.agents/AGENTS.md)
-codex/.codex/hooks.json          → ~/.codex/hooks.json  (codex hooks, reusing claude/.claude/hooks)
+codex/.codex/hooks.json          ⇒ ~/.codex/hooks.json  (seed, copied only when missing)
 codex/.codex/config.toml         ⇒ ~/.codex/config.toml (seed, copied only when missing)
 herdr/.config/herdr/config.toml  → ~/.config/herdr/config.toml  (optional Herdr TUI)
 rtk/.config/rtk/config.toml      → ~/.config/rtk/config.toml  (Linux only; macOS rtk reads Application Support)
@@ -46,7 +46,7 @@ tuicr/.config/tuicr/config.toml   → ~/.config/tuicr/config.toml
 `claude`, `codex`, `herdr`, `rtk`, `ssh` and `tuicr` are stowed with `--no-folding`, so
 `~/.claude`, `~/.codex`, `~/.config/herdr`, `~/.config/rtk`, `~/.ssh`, `~/.config/tuicr` and every
 directory under them stay real (credentials, sessions, keys) and each tracked
-file is linked individually, except the tracked dir symlinks
+file other than the seeds above is linked individually, except the tracked dir symlinks
 `claude/.claude/skills/<shared>`, each linked as one.
 
 `settings.json` is tracked, but Claude Code rewrites it at runtime, so `link`
@@ -94,7 +94,7 @@ cd ~/dotfiles
   whatever is already installed.
 - `link` creates `~/.config`, `~/.local/bin` (so Stow never folds them into
   the repo) and `~/.ssh/sockets` (with `~/.ssh`, mode 700), seeds
-  `settings.json` (above), moves a divergent real `~/.ssh/config`,
+  Claude's `settings.json` and Codex's `config.toml` and `hooks.json`, moves a divergent real `~/.ssh/config`,
   `~/.zshenv`, `~/.codex/AGENTS.md`, `~/.config/herdr/config.toml` or (Linux)
   `~/.config/rtk/config.toml` to `<name>.pre-stow` (an identical one is deleted), stows every
   package, and enables the git hooks. Any other pre-existing real target
@@ -109,6 +109,42 @@ cd ~/dotfiles
   `~/.ssh/config.pre-stow` go into `~/.ssh/config.local` (optional; the
   tracked `config` `Include`s it first), and review `~/.zshenv.pre-stow`,
   `~/.config/herdr/config.toml.pre-stow` and (Linux) `~/.config/rtk/config.toml.pre-stow`.
+
+### Optional tmux notifications
+
+Upgrading a host with a linked `~/.codex/hooks.json`? [Detach it before pulling](#updating).
+After `link` or `auto`, run the pair for each agent you use from the repo root.
+The installer leaves plugin registration to you. Both plugins call the stowed
+`~/.claude/hooks/notify.py` with Python 3.
+
+```bash
+claude plugin marketplace add "$PWD/agent-plugins"
+claude plugin install tmux-notify@dotfiles
+
+codex plugin marketplace add "$PWD/agent-plugins"
+codex plugin add tmux-notify@dotfiles
+```
+
+Check `claude plugin details tmux-notify@dotfiles` and Codex `/hooks` in a new
+session. Look for five plugin hooks per agent — `UserPromptSubmit`, `PostToolUse`,
+`Stop`, `SessionEnd` and either Claude `Notification` or Codex `PermissionRequest`.
+Review and trust Codex hooks in `/hooks` before removing old registrations.
+
+On upgrades only, once the corresponding plugin is active, close the agent and
+remove its duplicate user hooks. If discovery or trust failed, keep that agent's
+old hooks. Each command backs up the original file beside it before changing it.
+
+```bash
+python3 agent-plugins/migrate_hooks.py claude  # ${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json
+python3 agent-plugins/migrate_hooks.py codex   # ${CODEX_HOME:-~/.codex}/hooks.json
+```
+
+Restart and check for one notification hook per event. Review changed user
+hooks in Codex `/hooks` again. Session startup, rtk and local Herdr registrations
+stay in the user files. Changes to `notify.py` apply immediately. For local hook
+edits, use `/reload-plugins` in Claude or start a new session. If the plugin version
+changed, run `claude plugin update tmux-notify@dotfiles` and restart. In Codex,
+run `codex plugin add tmux-notify@dotfiles` again, restart and check `/hooks`.
 
 ### Optional Herdr TUI
 
@@ -152,11 +188,36 @@ on every login, so do not edit them there.
 
 ### Updating
 
+**Before pulling the hook migration**, if `~/.codex/hooks.json` is a symlink,
+stop Codex and Herdr and run this from the stowed checkout even for a clean tree.
+Pulling first would change the live hooks through the link. Stop on any error.
+
+```bash
+(
+  set -eu
+  hooks="$HOME/.codex/hooks.json"
+  [[ -L "$hooks" && "$hooks" -ef codex/.codex/hooks.json ]] || exit 1
+  backup=$(mktemp "$hooks.bak.XXXXXX")
+  cat "$hooks" >"$backup"
+  echo "Saved $backup"
+  copy=$(mktemp "$hooks.XXXXXX")
+  cat "$backup" >"$copy"
+  cmp "$hooks" "$backup"
+  mv "$copy" "$hooks"
+  cmp "$hooks" "$backup"
+)
+```
+
+Review `git diff HEAD -- codex/.codex/hooks.json` and reconcile any tracked edits
+before pulling. Keep machine-local entries such as Herdr in the detached copy.
+After pulling and linking, [install and verify the plugins](#optional-tmux-notifications)
+before removing duplicate hooks.
+
 After `git pull`, rerun `./install_dotfiles.sh link`, then `check`. If
 `check` reports something missing or too old, rerun `auto` (a too-old nvim or
 tmux on EL9/Ubuntu needs a source build instead, as in the Linux
-subsection). If the pull touched `claude/.claude/settings.json`, `diff` it
-against the live copy (above); if tmux.conf gained a `@plugin`, press
+subsection). Compare changes to Claude and Codex seeds against the live copies
+and sync by hand. If tmux.conf gained a `@plugin`, press
 `prefix I` (or rerun `auto`). Edits to already-linked files are live without
 any of this.
 
@@ -182,7 +243,7 @@ Installer regression test (stubs brew/cargo/go/sudo):
 
 Run from the repo root, and only for plain packages (nvim, tmux, git,
 wezterm, …). `agents`, `claude`, `codex`, `herdr`, `rtk`, `ssh`, `tuicr` and `zsh` need
-`link`'s flags or pre-stow handling. A bare `stow claude` would link `settings.json`. Run
+`link`'s flags or pre-stow handling. Bare `stow claude` or `stow codex` would link the seeds. Run
 `link` once first, or `mkdir -p ~/.config ~/.local/bin`, so Stow does not fold
 those directories into the repo.
 
@@ -254,14 +315,13 @@ than shipping. Neither is the default; opt in with `/output-style Recall`
 **Commands** (`commands/`): `/wrap` closes a session (optional handoff, then
 session-insight and teacher).
 
-**Hooks** (`hooks/`, wired in `settings.json`): `session_start.py` provisions
+**Hooks** — Claude's `settings.json` and Codex's `hooks.json` register
+`rtk hook` on Bash PreToolUse and `session_start.py`. The latter provisions
 the dated scratchpad and surfaces handoffs, `/wip` checkpoints and output
-styles. `notify.py` keeps the tmux window badge up to date and raises a WezTerm
-toast only for approval or input requests. Codex runs the same scripts with `--agent codex`
-from `codex/.codex/hooks.json` (notes root `~/codex_notes`, toast titled `Codex`), plus
-`rtk hook codex` on PreToolUse. Codex
-runs a hook only once trusted: after the first install, and after any edit of `hooks.json`
-(which changes its hash), launch `imc-codex` and trust them via `/hooks`.
+styles. The [optional plugins](#optional-tmux-notifications) register `notify.py`
+to update the tmux window color block and raise a WezTerm toast on approval or input
+requests. Codex passes `--agent codex` to both scripts (notes in `~/codex_notes`).
+Review Codex hooks via `/hooks` after installation or changes, even without the plugin.
 
 **One-time migration** (a host stowed before skills moved to `agents/`, e.g. after a pull):
 remove the old per-file skill dirs, then restow and drop dangling links:

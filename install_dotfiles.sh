@@ -434,8 +434,16 @@ prepare_agents() {
 
 prepare_codex() {
 	local live="$HOME/.codex/config.toml"
+	local hooks="$HOME/.codex/hooks.json" seed="$DOTFILES_DIR/codex/.codex/hooks.json" copy
 	mkdir -p "$HOME/.codex"
 	[[ -e "$live" ]] || cp "$DOTFILES_DIR/codex/.codex/config.toml" "$live"
+	if [[ -L "$hooks" && "$hooks" -ef "$seed" ]]; then
+		copy=$(mktemp "$hooks.XXXXXX")
+		cat "$hooks" >"$copy"
+		mv "$copy" "$hooks"
+	elif [[ ! -e "$hooks" && ! -L "$hooks" ]]; then
+		cp "$seed" "$hooks"
+	fi
 	preserve_pre_stow "$HOME/.codex/AGENTS.md" "$DOTFILES_DIR/codex/.codex/AGENTS.md"
 }
 
@@ -475,7 +483,7 @@ stow_packages() {
 		claude | codex | herdr | rtk | ssh | tuicr) flags+=(--no-folding) ;;
 		esac
 		[[ "$pkg" == claude ]] && flags+=(--ignore='settings\.json')
-		[[ "$pkg" == codex ]] && flags+=(--ignore='config\.toml')
+		[[ "$pkg" == codex ]] && flags+=(--ignore='config\.toml' --ignore='^\.codex/hooks\.json$')
 		stow "${flags[@]}" "$pkg"
 	done
 }

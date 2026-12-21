@@ -1,0 +1,5 @@
+{
+  "name": "tmux-notify",
+  "version": "1.0.0",
+  "description": "Show agent status in tmux and send a desktop notification when input is needed."
+}

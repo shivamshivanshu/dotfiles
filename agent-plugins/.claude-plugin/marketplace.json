@@ -1,0 +1,12 @@
+{
+  "name": "dotfiles",
+  "owner": {
+    "name": "dotfiles"
+  },
+  "plugins": [
+    {
+      "name": "tmux-notify",
+      "source": "./claude"
+    }
+  ]
+}

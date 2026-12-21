@@ -81,13 +81,14 @@ system dirs on PATH:
   in notify.py).
   It assumes one Claude session per tmux window: state is a window option, so a second session
   or a nested `claude -p` in that window overwrites it — accepted.
-  Both scripts take `--agent {claude,codex}` (default `claude`); codex's `hooks.json` passes
-  `--agent codex`, so check that variant too.
+  Both scripts take `--agent {claude,codex}` (default `claude`). Check both variants
+  with `bash tests/notify_test.sh`. The optional `tmux-notify` plugins register the five
+  notification events in `agent-plugins/{claude,codex}/hooks/hooks.json`. Check actual
+  discovery via `claude plugin details tmux-notify@dotfiles` and Codex `/hooks`.
 - codex: `imc-codex debug prompt-input x </dev/null` renders what codex is told offline
-  (AGENTS.md text, skill list) and runs no hooks. Hooks: an interactive
-  `imc-codex --dangerously-bypass-hook-trust` in a scratch tmux server
-  (`tmux -f /dev/null -L cx`), reading `@claude_state` there — Claude's own pane state is
-  repainted by Claude's hooks.
+  (AGENTS.md text, skill list) and runs no hooks. Exercise trusted hooks with
+  `imc-codex` in a scratch tmux server (`tmux -f /dev/null -L cx`), reading
+  `@claude_state` there — Claude's own pane state is repainted by Claude's hooks.
 - Keybind/plugin swaps claiming parity: verify each key's *behaviour* end to end, including
   tmux/pane crossing — not just that the mapping exists.
 - After any keybind, alias, or shell-function change: `scripts/.local/bin/cheatsheet.py --dump`,
@@ -229,11 +230,13 @@ upgrade, not config here — re-check it before building on floats.
   skill dir but not a symlinked `SKILL.md` (measured). Claude reaches a shared skill through a
   tracked relative dir symlink `claude/.claude/skills/<name> -> ../../../agents/.agents/skills/<name>`.
 - `codex/` is stowed `--no-folding`: a folded `~/.codex` would land `auth.json` in the repo.
-  `config.toml` there is a seed, not stowed: imc-codex rewrites `~/.codex/config.toml` (plugins,
-  `hooks.state`), so `prepare_codex` copies the seed only when the live file is missing and never
-  overwrites it. `AGENTS.md` links to the shared rules. `hooks.json` reuses the claude hook scripts
-  with `--agent codex`, plus `rtk hook codex` on PreToolUse `Bash`; codex runs a hook only once trusted via `/hooks`, and any edit of
-  `hooks.json` changes its hash and needs re-trust.
+  `prepare_codex` seeds missing `config.toml` and `hooks.json` as copies. Codex writes plugin
+  and hook trust state to the former, Herdr can add local registrations to the latter.
+  `AGENTS.md` links to the shared rules. Both agents' seeds register session startup and rtk.
+  Detach any old stowed hooks link **before pulling** (README “Updating”). Then follow README
+  “Optional tmux notifications” for per-host installation and refresh. Verify plugin discovery
+  and Codex `/hooks` trust before running `agent-plugins/migrate_hooks.py` for each agent.
+  Recheck `/hooks` after changes. Never copy trust state between installations.
 - `rtk/` (Linux only) tracks `config.toml` alone, `--no-folding`: rtk keeps `llm-proxy/`, `plugins/`
   and pipeline files in `~/.config/rtk`. Unknown keys are ignored, and a present `[tracking]`,
   `[display]`, `[filters]` or `[limits]` section missing any key (or `[telemetry]` without
