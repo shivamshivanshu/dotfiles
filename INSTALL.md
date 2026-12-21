@@ -102,6 +102,13 @@ drives the window colors and agent panel from the same pane state. It needs
 Python 3.9+. `./install_dotfiles.sh auto` installs it through TPM. On an existing
 setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
 
+The [session panel](README.md#tmux) requires
+[tmux-agent-monitor `550ee97`](https://github.com/shivamshivanshu/tmux-agent-monitor/commit/550ee9726d57c08f110933e89060ef6b214317d4)
+or newer. To update an existing checkout, press `Ctrl-A U` and enter
+`tmux-agent-monitor` when TPM asks which plugin to update.
+The panel starts off. Press `Ctrl-A B` to toggle the right split and use
+`Ctrl-h/j/k/l` to move between panes.
+
 Screen detection works on its own. For prompt and completion events and
 WezTerm alerts, install the monitor's hooks once per agent.
 

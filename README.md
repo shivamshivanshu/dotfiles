@@ -12,7 +12,7 @@ into `$HOME`. For example, [tmux/.tmux.conf](tmux/.tmux.conf) becomes `~/.tmux.c
 | --- | --- |
 | Open the [keybinding cheatsheet](#cheatsheet) | `cheatsheet` |
 | Move between Neovim splits and tmux panes | `Ctrl-h/j/k/l` |
-| Open the [agent panel](#tmux) | `Ctrl-A B` |
+| Toggle the [agent panel](#tmux) | `Ctrl-A B` |
 | Search [shell history](#shell) | `Ctrl-R` |
 | Switch [Git worktrees](#git-worktrees) | `gwts` |
 | Search [Neovim keymaps](#neovim) | `Space s k` |
@@ -39,8 +39,20 @@ drives both the window colors and panel from the same pane state. Screen
 detection works on its own. [Enable the native hooks](INSTALL.md#optional-tmux-notifications)
 for agent events and WezTerm alerts.
 
-The panel is a popup. While it has focus, press `q` or `Ctrl-A B` to close it
-before using `Ctrl-h/j/k/l` to move between panes.
+The panel starts off in each session. With a [plugin revision that supports
+session mode](INSTALL.md#optional-tmux-notifications), `Ctrl-A B` toggles a
+34-column split on the right. It follows the session's current window and
+leaves focus in your work pane. Use `Ctrl-h/j/k/l` to move as usual. In the
+panel list, `Enter` jumps to an agent and `q` closes the panel.
+
+The panel hides while detached, in windows shared across sessions, or when
+the window is zoomed, has synchronized panes or is under 115 columns wide.
+It returns when those conditions clear. Continuum saves the layout every
+15 minutes, so an automatic snapshot can include the sidebar. Toggle it
+off before a manual save to keep the extra pane out of that snapshot.
+
+Older plugin versions still open a popup. Close it with `q` or `Ctrl-A B`
+before moving between panes.
 
 ## Cheatsheet
 

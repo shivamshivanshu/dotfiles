@@ -328,6 +328,8 @@ PY
 ok "agent seeds leave notifications to the monitor plugin" "$?" "0"
 ok "TPM registers the published agent monitor once" \
 	"$(grep -Fxc "set -g @plugin 'shivamshivanshu/tmux-agent-monitor'" "$REPO/tmux/.tmux.conf")" "1"
+ok "tmux opts into the per-session agent panel" \
+	"$(grep -F 'set -g @agent-monitor-side-mode ' "$REPO/tmux/.tmux.conf")" "set -g @agent-monitor-side-mode 'session'"
 
 mkdir -p "$HOME/.config/herdr"
 herdr_config="$HOME/.config/herdr/config.toml"
