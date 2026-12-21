@@ -1,59 +1,46 @@
-# Dotfiles ~ Shivam
+# Dotfiles
 
-[Install](#install) · [Update](#updating) · [Agent notifications](#optional-tmux-notifications) · [Cheatsheet](#cheatsheet) · [Development](#development)
+My macOS and Linux setup for WezTerm, tmux, Neovim, zsh, Bash, Claude Code
+and Codex. [GNU Stow](https://www.gnu.org/software/stow/) links each package
+into `$HOME`. For example, [tmux/.tmux.conf](tmux/.tmux.conf) becomes `~/.tmux.conf`.
 
-[GNU Stow](https://www.gnu.org/software/stow/) links each package into `$HOME`
-on macOS and Linux. See `STOW_PACKAGES` and `register_platform_packages()` in
-`install_dotfiles.sh` for package selection. The `dnf` package is Fedora-only.
+**[Install](INSTALL.md)** · [Update an existing machine](INSTALL.md#updating) · [Package layout](INSTALL.md#layout) · [Agent hooks](INSTALL.md#optional-tmux-notifications)
 
-## Layout
+## Quick reference
 
-```
-nvim/.config/nvim/...            → ~/.config/nvim/...
-alacritty/.config/alacritty/...  → ~/.config/alacritty/...
-wezterm/.config/wezterm/...      → ~/.config/wezterm/...
-tmux/.tmux.conf                  → ~/.tmux.conf
-git/.gitconfig                   → ~/.gitconfig
-dnf/.config/dnf/dnf.conf         → ~/.config/dnf/dnf.conf  (Fedora only)
-aerospace/.config/aerospace/     → ~/.config/aerospace/  (macOS only, i3-style tiling WM)
-bash/.bashrc.user                → ~/.bashrc.user
-bash/.bashrc.d/                  → ~/.bashrc.d/
-zsh/.zshenv                      → ~/.zshenv
-zsh/.zshrc.user                  → ~/.zshrc.user
-zsh/.zshrc.d/                    → ~/.zshrc.d/
-shell/.config/shell/             → ~/.config/shell/
-scripts/.local/bin/              → ~/.local/bin/  (cheatsheet.py — keybind cheatsheet)
-ssh/.ssh/config                  → ~/.ssh/config  (work/machine hosts: untracked ~/.ssh/config.local)
-agents/.agents/AGENTS.md         → ~/.agents/AGENTS.md  (global rules shared by Claude Code and codex)
-agents/.agents/skills/<name>/    → ~/.agents/skills/<name>/  (shared skills, one dir link each)
-claude/.claude/CLAUDE.md         → ~/.claude/CLAUDE.md
-claude/.claude/skills/           → ~/.claude/skills/
-claude/.claude/agents/           → ~/.claude/agents/
-claude/.claude/output-styles/    → ~/.claude/output-styles/
-claude/.claude/commands/         → ~/.claude/commands/
-claude/.claude/hooks/            → ~/.claude/hooks/
-claude/.claude/keybindings.json  → ~/.claude/keybindings.json
-claude/.claude/settings.json     ⇒ ~/.claude/settings.json (copied, not linked)
-codex/.codex/AGENTS.md           → ~/.codex/AGENTS.md  (link to agents/.agents/AGENTS.md)
-codex/.codex/hooks.json          ⇒ ~/.codex/hooks.json  (seed, copied only when missing)
-codex/.codex/config.toml         ⇒ ~/.codex/config.toml (seed, copied only when missing)
-herdr/.config/herdr/config.toml  → ~/.config/herdr/config.toml  (optional Herdr TUI)
-rtk/.config/rtk/config.toml      → ~/.config/rtk/config.toml  (Linux only; macOS rtk reads Application Support)
-tuicr/.config/tuicr/config.toml   → ~/.config/tuicr/config.toml
-```
+| Task | Shortcut or command |
+| --- | --- |
+| Open the [keybinding cheatsheet](#cheatsheet) | `cheatsheet` |
+| Move between Neovim splits and tmux panes | `Ctrl-h/j/k/l` |
+| Open the [agent panel](#tmux) | `Ctrl-A B` |
+| Search [shell history](#shell) | `Ctrl-R` |
+| Switch [Git worktrees](#git-worktrees) | `gwts` |
+| Search [Neovim keymaps](#neovim) | `Space s k` |
+| Restow added or removed files | `./install_dotfiles.sh link` |
 
-`claude`, `codex`, `herdr`, `rtk`, `ssh` and `tuicr` are stowed with `--no-folding`, so
-`~/.claude`, `~/.codex`, `~/.config/herdr`, `~/.config/rtk`, `~/.ssh`, `~/.config/tuicr` and every
-directory under them stay real (credentials, sessions, keys) and each tracked
-file other than the seeds above is linked individually, except the tracked dir symlinks
-`claude/.claude/skills/<shared>`, each linked as one.
+See also [Claude Code and Codex](#claude-code-and-codex) and
+[development checks](#development).
 
-`settings.json` is tracked, but Claude Code rewrites it at runtime, so `link`
-copies it into place only when `~/.claude/settings.json` is missing (or is a
-leftover symlink) and never overwrites it. Machine-local edits live in that
-copy — Claude Code has no user-level `settings.local.json`. Sync repo changes
-by hand, including when Claude Code ran before the first install:
-`diff ~/.claude/settings.json claude/.claude/settings.json`.
+## tmux
+
+Press `Ctrl-A`, release it, then press the key below. Uppercase letters use Shift.
+
+| Key | Action |
+| --- | --- |
+| `B` | Toggle the right-side agent panel |
+| `A` | Jump to a waiting request or unseen completion |
+| `Q` | Return to the pane where you started |
+| `Enter` | Open a shell popup in the current directory |
+| `r` | Reload the configuration |
+| `I` | Install missing plugins through TPM |
+
+[tmux-agent-monitor](https://github.com/shivamshivanshu/tmux-agent-monitor)
+drives both the window colors and panel from the same pane state. Screen
+detection works on its own. [Enable the native hooks](INSTALL.md#optional-tmux-notifications)
+for agent events and WezTerm alerts.
+
+The panel is a popup. While it has focus, press `q` or `Ctrl-A B` to close it
+before using `Ctrl-h/j/k/l` to move between panes.
 
 ## Cheatsheet
 
@@ -67,290 +54,14 @@ lsof -i :36969                                             # what's on the port
 kill $(lsof -ti :36969)                                    # stop; rerun start to restart
 ```
 
-It binds `127.0.0.1`; from another machine, `ssh -L 36969:localhost:36969 <host>`.
-
-## Install
-
-Prerequisites: `git`, Homebrew on macOS, or DNF and `sudo` on Linux (including
-Rocky). Claude Code and the Codex CLI are installed separately.
-
-```bash
-git clone https://github.com/shivamshivanshu/dotfiles.git ~/dotfiles   # any location works
-cd ~/dotfiles
-
-./install_dotfiles.sh auto     # or: auto brew on macOS / auto dnf on Linux
-./install_dotfiles.sh link     # link only, no package installs
-./install_dotfiles.sh manual   # print the dependency manifest
-./install_dotfiles.sh check    # verify the manifest's commands and minimum versions
-./install_dotfiles.sh update   # update crates.io tools with stable Rust and Homebrew WezTerm
-```
-
-- `auto` installs the manifest's system packages, bootstraps rustup when
-  `cargo` is missing, installs the cargo and go tools into `~/.local`, runs
-  everything `link` does, clones TPM (installing the tmux plugins) and
-  zsh-autosuggestions, then runs `check`. System packages go first, so a
-  failure there leaves nothing linked; fix it and rerun `auto`, which skips
-  whatever is already installed.
-- `link` creates `~/.config`, `~/.local/bin` (so Stow never folds them into
-  the repo) and `~/.ssh/sockets` (with `~/.ssh`, mode 700), seeds
-  Claude's `settings.json` and Codex's `config.toml` and `hooks.json`, moves a divergent real `~/.ssh/config`,
-  `~/.zshenv`, `~/.codex/AGENTS.md`, `~/.config/herdr/config.toml` or (Linux)
-  `~/.config/rtk/config.toml` to `<name>.pre-stow` (an identical one is deleted), stows every
-  package, and enables the git hooks. Any other pre-existing real target
-  (e.g. a stock `~/.gitconfig`) aborts the whole run at that package —
-  earlier packages stay linked; clear it (see
-  [Managing symlinks manually](#managing-symlinks-manually)) and rerun.
-- Without `auto`, install what `manual` lists (`check` verifies exactly that
-  list), plus TPM (`prefix I` once cloned) and zsh-autosuggestions. Neither
-  mode installs `python3` (the Claude hooks). Alacritty is unused (WezTerm is
-  the terminal); only its config is linked.
-- After a `.pre-stow` move, carry over what you still need: work hosts from
-  `~/.ssh/config.pre-stow` go into `~/.ssh/config.local` (optional; the
-  tracked `config` `Include`s it first), and review `~/.zshenv.pre-stow`,
-  `~/.config/herdr/config.toml.pre-stow` and (Linux) `~/.config/rtk/config.toml.pre-stow`.
-
-### Optional tmux notifications
-
-[`tmux-agent-monitor`](https://github.com/shivamshivanshu/tmux-agent-monitor)
-drives the window colors and agent panel from the same pane state. It needs
-Python 3.9+. `./install_dotfiles.sh auto` installs it through TPM. On an existing
-setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
-
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl-A B` | Open the right-side agent panel |
-| `Ctrl-A A` | Jump to a waiting request or unseen completion |
-| `Ctrl-A Q` | Return to the original pane |
-
-Screen detection works on its own. For prompt and completion events and
-WezTerm alerts, install the monitor's hooks once per agent.
-
-<details>
-<summary>Upgrading from the old dotfiles hooks</summary>
-
-[Detach a linked Codex hooks file before pulling](#updating). Remove the old
-plugin for each agent that used it before installing its replacement.
-
-```bash
-claude plugin uninstall --keep-data tmux-notify@dotfiles
-codex plugin remove tmux-notify@dotfiles
-```
-
-Remove any direct calls to `~/.claude/hooks/notify.py` from Claude's
-`settings.json` and Codex's `hooks.json`. Keep session startup, rtk and Herdr
-entries.
-
-</details>
-
-```bash
-cd ~/.tmux/plugins/tmux-agent-monitor
-
-# Claude Code
-claude plugin marketplace add "$PWD"
-claude plugin install monitor-hooks@tmux-agent-monitor
-
-# Codex
-codex plugin marketplace add "$PWD"
-codex plugin add monitor-hooks@tmux-agent-monitor
-```
-
-Restart the agents to drop cached commands. Check
-`claude plugin details monitor-hooks@tmux-agent-monitor` and review commands in
-Codex `/hooks` before trusting them. Expect five hooks per agent. Recheck after
-[hook updates](https://github.com/shivamshivanshu/tmux-agent-monitor#optional-agent-hooks).
-
-### Optional Herdr TUI
-
-The installer links only `config.toml`. Install Herdr separately if you use it.
-For Ctrl-h/j/k/l across Neovim and Herdr panes, ensure `jq` is on PATH,
-start Neovim once so Lazy installs the backend, then link the plugin on each host.
-
-```bash
-herdr plugin link "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/smart-splits-backend-herdr" --enabled
-```
-
-Use `Ctrl-a ?` for bindings, `Ctrl-a [` for copy mode and `Ctrl-a E` to edit scrollback.
-
-### Linux: nvim, tmux, stow, fzf, wezterm
-
-`auto` stops at the first package still missing or too old after installing
-it, and `check` enforces nvim ≥ 0.12.0 and tmux ≥ 3.7.0 (`MIN_NVIM_VERSION`,
-`MIN_TMUX_VERSION`). Distro repos lag (EL9: neovim 0.8.0 (EPEL), tmux 3.2a
-(3.5a on DevEnv); Ubuntu 24.04: neovim 0.9.5, tmux 3.4), so on those hosts
-first:
-- build nvim ([below](#build-from-source)) and tmux (repo-root `CLAUDE.md`,
-  "tmux from source") into `~/.local`, whose `bin` precedes the system dirs
-  on PATH (the installer prepends it too);
-- EL9: enable EPEL for `stow` and `fzf` (`sudo dnf install epel-release` on
-  Rocky/Alma);
-- add WezTerm's own package repo
-  ([wezterm.org/install/linux](https://wezterm.org/install/linux.html)) —
-  `wezterm` is in the manifest on every OS, and the EL9 and Ubuntu repos lack
-  it.
-
-### Shell startup hook
-
-The installer never edits `~/.zshrc` or `~/.bashrc`. On any machine whose rc
-files do not already source the `.user` files (e.g. a new Mac or a personal
-Linux box), add `source ~/.zshrc.user` to `~/.zshrc` and
-`source ~/.bashrc.user` to `~/.bashrc`. Login bash (macOS terminals, tmux
-panes) reads the first of `~/.bash_profile`, `~/.bash_login`, `~/.profile`
-instead, so make that one source `~/.bashrc`.
-DevEnv (managed work boxes) rc files already source both and are rewritten
-on every login, so do not edit them there.
-
-### Updating
-
-**Before pulling the hook migration**, if `~/.codex/hooks.json` is a symlink,
-stop Codex and Herdr and run this from the stowed checkout even for a clean tree.
-Pulling first would change the live hooks through the link. Stop on any error.
-
-```bash
-(
-  set -eu
-  hooks="$HOME/.codex/hooks.json"
-  [[ -L "$hooks" && "$hooks" -ef codex/.codex/hooks.json ]] || exit 1
-  backup=$(mktemp "$hooks.bak.XXXXXX")
-  cat "$hooks" >"$backup"
-  echo "Saved $backup"
-  copy=$(mktemp "$hooks.XXXXXX")
-  cat "$backup" >"$copy"
-  cmp "$hooks" "$backup"
-  mv "$copy" "$hooks"
-  cmp "$hooks" "$backup"
-)
-```
-
-Review `git diff HEAD -- codex/.codex/hooks.json` and reconcile any tracked edits
-before pulling. Keep machine-local entries such as Herdr in the detached copy.
-After linking, [switch any old notification hooks](#optional-tmux-notifications).
-
-After `git pull`, rerun `./install_dotfiles.sh link`, then `check`. If
-`check` reports something missing or too old, rerun `auto` (a too-old nvim or
-tmux on EL9/Ubuntu needs a source build instead, as in the Linux
-subsection). Compare changes to Claude and Codex seeds against the live copies
-and sync by hand. If tmux.conf gained a `@plugin`, press
-`prefix I` (or rerun `auto`). Edits to already-linked files are live without
-any of this.
-
-## Development
-
-`auto` and `link` set `core.hooksPath` to `.githooks` (undo:
-`git config --unset core.hooksPath`). Its pre-commit hook runs `stylua` on
-staged `*.lua` files and `shfmt -w` on staged `*.sh`, `*.bash`,
-`.bashrc*` and `.githooks/*` files. It checks `*.zsh`, `.zshrc*` and
-`.zshenv` files with `zsh -n`. It
-formats the working-tree copy, so a partially staged file gets its unstaged
-hunks formatted too — re-stage with `git add -p`. If it reformats anything it
-aborts the commit: review, `git add`, commit again. A missing `stylua`,
-`shfmt` or `zsh` fails every commit that touches the corresponding files.
-
-Neovim and the Git hook use StyLua from `PATH`. If an existing Neovim setup
-has a Mason copy, run `:MasonUninstall stylua` once to remove it.
-
-Installer regression test (stubs brew/cargo/go/sudo):
-`tests/install_functions_test.sh`.
-
-## Managing symlinks manually
-
-Run from the repo root, and only for plain packages (nvim, tmux, git,
-wezterm, …). `agents`, `claude`, `codex`, `herdr`, `rtk`, `ssh`, `tuicr` and `zsh` need
-`link`'s flags or pre-stow handling. Bare `stow claude` or `stow codex` would link the seeds. Run
-`link` once first, or `mkdir -p ~/.config ~/.local/bin`, so Stow does not fold
-those directories into the repo.
-
-```bash
-stow -t ~ nvim tmux git                # install
-stow -Rt ~ nvim                        # restow (after adding or deleting files)
-stow -Dt ~ nvim                        # uninstall
-stow -nvt ~ nvim                       # dry-run + verbose
-```
-
-For tuicr alone, merge any settings you want to keep from an existing regular
-`~/.config/tuicr/config.toml` into the tracked file and move the old file aside.
-Then run `stow --no-folding -t ~ tuicr` to link only `config.toml`.
-
-If Stow complains that a target already exists as a real file, either back it
-up and remove it, or use `stow --adopt` to absorb it into the repo. `--adopt`
-overwrites the tracked file with the machine's copy: check `git diff`, and
-`git checkout -- <file>` to keep the repo version.
-
-## Claude Code
-
-Personal, project-agnostic skills, auto-discovered from `~/.claude/skills/`.
-Keep these **free of work-internal names** — nothing internal (hostnames,
-systems, ticket prefixes) goes here.
-
-`~/.claude/CLAUDE.md` imports `~/.agents/AGENTS.md` (shared with codex), so it is always loaded.
-
-Shared skills live in `agents/.agents/skills/`, which codex scans natively; Claude sees each
-through a tracked relative symlink in `claude/.claude/skills/`. To add a shared skill, create
-`agents/.agents/skills/<name>/SKILL.md` and
-`ln -s ../../../agents/.agents/skills/<name> claude/.claude/skills/<name>`, then `link`.
-
-| Skill | Category | Harness | Triggers on |
-|-------|----------|---------|-------------|
-| `autonomous-mode` | preferences | shared | "autonomous mode" / "kick off autonomous" / yes to its offer — unattended run of an approved plan |
-| `git` | preferences | shared | commit / amend / rebase / worktree / review |
-| `rtk` | preferences | shared | rtk proxy — token savings, gain / discover / bypass |
-| `codebase-recon` | preferences | shared | understand / trace unfamiliar code before changing |
-| `cpp` | insights | shared | writing / reviewing C++ |
-| `cpp-build` | insights | shared | building / testing / debugging C++ |
-| `bazel` | insights | shared | worktree create/remove, orphan sweep, host estimate |
-| `kira` | insights | shared | Kira tickets, workflows, blockers, branch history in a Git-native Kira repo |
-| `tuicr` | insights | shared | "I left reviews in tuicr" — pick up comments, mark done after asking, clear stale sessions |
-| `python` | insights | shared | writing / testing Python |
-| `perf-investigation` | insights | shared | latency / throughput / CPU profiling |
-| `concurrency` | insights | shared | multithread / lock-free / memory ordering |
-| `delegation` | meta | shared | before spawning any subagent, named agent or scripted fan-out |
-| `agent-team` | meta | shared | sizeable, separable implementation — dependency-tree delegation across subagents |
-| `fan-n` | meta | shared | one sample isn't trustworthy — fan N agents over the same prompt, fan-in ranks consensus |
-| `stochastic-consensus` | meta | shared | open problem exploration — independent solutions ranked, then cross-examined in debate rounds |
-| `design-doc` | meta | shared | writing a design doc / RFC / ADR — structure and tradeoff discipline |
-| `doc-reviewer` | meta | shared | plan / design doc written — multi-agent review, Q&A loop, audit |
-| `session-insight` | meta | claude | `/wrap` insight step, or an explicit retro request |
-| `teacher` | meta | shared | `/wrap` teacher step, or an explicit ask to learn from finished work |
-| `handoff` | meta | shared | `/handoff [name]` or `/wrap` with unfinished work — save a resumable context handoff |
-| `wip` | meta | shared | `/wip` (codex: `$wip`), user-invoked only — summarise uncommitted work, write a crash-safe checkpoint |
-
-**Agents** (`agents/`): `simple-implementer` (simple well-specified subtasks,
-inherits the session model) and `verifier` (build / test / regression, reports
-PASS/FAIL with evidence).
-
-**Output styles** (`output-styles/`, named by their `name:` field):
-`Teaching` — example-led explanations with mechanism traces, for deep-dives
-rather than routine work. `Recall` (`recall.md`) — active recall: Claude
-builds the scaffolding and hands over the deciding code, for upskilling rather
-than shipping. Neither is the default; opt in with `/output-style Recall`
-(not `learning`, which is Claude Code's built-in Learning style).
-
-**Commands** (`commands/`): `/wrap` closes a session (optional handoff, then
-session-insight and teacher).
-
-**Hooks** — Claude's `settings.json` and Codex's `hooks.json` register
-`rtk hook` on Bash PreToolUse and `session_start.py`. The latter provisions
-the dated scratchpad and surfaces handoffs, `/wip` checkpoints and output
-styles. The [optional hooks](#optional-tmux-notifications) send events to
-tmux-agent-monitor, which tracks each pane and raises WezTerm toasts on
-approval or input requests. Codex passes `--agent codex` (notes in `~/codex_notes`).
-Review Codex hooks via `/hooks` after installation or changes, even without the plugin.
-
-**One-time migration** (a host stowed before skills moved to `agents/`, e.g. after a pull):
-remove the old per-file skill dirs, then restow and drop dangling links:
-
-```bash
-for s in bazel codebase-recon concurrency cpp cpp-build design-doc git handoff perf-investigation python rtk teacher delegation fan-n stochastic-consensus agent-team doc-reviewer autonomous-mode; do d="$HOME/.claude/skills/$s"; [[ -d $d && ! -L $d && -L $d/SKILL.md && "$(ls -A "$d")" == SKILL.md ]] && rm "$d/SKILL.md" && rmdir "$d"; done
-./install_dotfiles.sh link
-find ~/.claude ~/.codex ~/.agents -maxdepth 3 -type l ! -exec test -e {} \; -print   # remove what it lists
-```
+The server listens on `127.0.0.1`. To reach it from another machine, run
+`ssh -L 36969:localhost:36969 <host>`.
 
 ## Shell
 
-zsh and bash both source modular config from `.{z,b}shrc.d/`. Order-dependent
-setup (prompt, fzf, zoxide, direnv, autosuggestions, atuin) lives in a single
-`config.{zsh,sh}`; history options stay per shell. Cross-shell code (aliases,
-fzf helpers, worktree helpers) lives in `shell/.config/shell/`, sourced by
-both.
+zsh reads `~/.zshrc.d/` and Bash reads `~/.bashrc.d/`. Each shell loads
+tools in order from its own config and keeps its own history settings.
+Both share [aliases, fzf and worktree helpers](shell/.config/shell).
 
 ### Tools
 
@@ -408,30 +119,78 @@ atuin import zsh    # one-time import of existing zsh history
 atuin sync          # only if you've registered for sync (off by default)
 ```
 
-## NVIM
+## Claude Code and Codex
 
-### Build from source
+Both agents use [the same rules](agents/.agents/AGENTS.md) and
+[shared skills](agents/.agents/skills). Codex reads them from `~/.agents`
+and the linked `~/.codex/AGENTS.md`. Claude imports the rules from
+`~/.claude/CLAUDE.md` and follows directory links in `~/.claude/skills`.
 
-Needed wherever the distro nvim is below 0.12.0 (EL9 ships 0.8.0, Ubuntu
-24.04 0.9.5). Build deps:
-cmake, gettext and a C compiler (upstream `BUILD.md` lists the rest).
+On a fresh install, the [default settings](INSTALL.md#existing-files) register
+`session_start.py` and the rtk Bash hook. Existing settings stay local.
+Session startup creates a dated
+scratchpad under `~/claude_notes` or `~/codex_notes` and surfaces handoffs,
+`/wip` checkpoints and output styles. Review Codex commands in `/hooks` after
+changes.
+
+<details>
+<summary>Skills, Claude agents and output styles</summary>
+
+Keep shared skills free of work-specific names, hostnames and ticket prefixes.
+To add a skill, create `agents/.agents/skills/<name>/SKILL.md`, link its directory
+from Claude and restow.
 
 ```bash
-git clone --depth 1 --branch v0.13.0 https://github.com/neovim/neovim ~/src/neovim   # any tag >= v0.12.0
-cd ~/src/neovim
-make distclean   # only when rebuilding an existing tree
-make CMAKE_BUILD_TYPE=Release \
-     CMAKE_INSTALL_PREFIX="$HOME/.local" \
-     CMAKE_EXTRA_FLAGS="-DUSE_BUNDLED=ON"
-make install
-nvim --version | head -1
+name=my-skill
+ln -s "../../../agents/.agents/skills/$name" "claude/.claude/skills/$name"
+./install_dotfiles.sh link
 ```
 
-### Keybinds
+| Skill | Category | Harness | Triggers on |
+|-------|----------|---------|-------------|
+| `autonomous-mode` | preferences | shared | "autonomous mode" / "kick off autonomous" / yes to its offer — unattended run of an approved plan |
+| `git` | preferences | shared | commit / amend / rebase / worktree / review |
+| `rtk` | preferences | shared | rtk proxy — token savings, gain / discover / bypass |
+| `codebase-recon` | preferences | shared | understand / trace unfamiliar code before changing |
+| `cpp` | insights | shared | writing / reviewing C++ |
+| `cpp-build` | insights | shared | building / testing / debugging C++ |
+| `bazel` | insights | shared | worktree create/remove, orphan sweep, host estimate |
+| `kira` | insights | shared | Kira tickets, workflows, blockers, branch history in a Git-native Kira repo |
+| `tuicr` | insights | shared | "I left reviews in tuicr" — pick up comments, mark done after asking, clear stale sessions |
+| `python` | insights | shared | writing / testing Python |
+| `perf-investigation` | insights | shared | latency / throughput / CPU profiling |
+| `concurrency` | insights | shared | multithread / lock-free / memory ordering |
+| `delegation` | meta | shared | before spawning any subagent, named agent or scripted fan-out |
+| `agent-team` | meta | shared | sizeable, separable implementation — dependency-tree delegation across subagents |
+| `fan-n` | meta | shared | one sample isn't trustworthy — fan N agents over the same prompt, fan-in ranks consensus |
+| `stochastic-consensus` | meta | shared | open problem exploration — independent solutions ranked, then cross-examined in debate rounds |
+| `design-doc` | meta | shared | writing a design doc / RFC / ADR — structure and tradeoff discipline |
+| `doc-reviewer` | meta | shared | plan / design doc written — multi-agent review, Q&A loop, audit |
+| `session-insight` | meta | claude | `/wrap` insight step, or an explicit retro request |
+| `teacher` | meta | shared | `/wrap` teacher step, or an explicit ask to learn from finished work |
+| `handoff` | meta | shared | `/handoff [name]` or `/wrap` with unfinished work — save a resumable context handoff |
+| `wip` | meta | shared | `/wip` (codex: `$wip`), user-invoked only — summarise uncommitted work, write a crash-safe checkpoint |
 
-Leader: `Space`; localleader: `\`. `<leader>sk` searches the live keymaps.
+- [Claude agents](claude/.claude/agents) include `simple-implementer` for
+  well-defined subtasks and `verifier` for builds, tests and regressions.
+- [Output styles](claude/.claude/output-styles) are opt-in. Use
+  `/output-style Teaching` for worked examples or `/output-style Recall`
+  to write the deciding code yourself.
+- [`/wrap`](claude/.claude/commands/wrap.md) closes a session with an optional
+  handoff, then runs session-insight and teacher.
 
-#### General
+</details>
+
+## Neovim
+
+`Space` is the leader and `\` is the local leader. Press `Space s k` to
+search the live keymaps. See [build instructions](INSTALL.md#build-from-source)
+if the system version is too old.
+
+<details>
+<summary>Neovim keybindings by task</summary>
+
+### General
 
 | Keys | Action |
 |------|--------|
@@ -456,7 +215,7 @@ tmux-resurrect restores), `:ToggleUi2` (experimental message/cmdline UI),
 `:Calendar`, `:Games` (needs a games.nvim server and password; see
 `games.lua`).
 
-#### Yank / Paste
+### Yank / Paste
 
 `y`/`p` use the system clipboard directly (`clipboard=unnamedplus`).
 
@@ -465,7 +224,7 @@ tmux-resurrect restores), `:ToggleUi2` (experimental message/cmdline UI),
 | `<leader>p` | x | Paste without overwriting register |
 | `<leader>cb` | n | Copy entire buffer to clipboard |
 
-#### Windows / Navigation
+### Windows / Navigation
 
 | Keys | Action |
 |------|--------|
@@ -473,7 +232,7 @@ tmux-resurrect restores), `:ToggleUi2` (experimental message/cmdline UI),
 | `<C-\>` | Tmux previous pane |
 | `<A-arrows>` | Resize split |
 
-#### Buffers
+### Buffers
 
 | Keys | Action |
 |------|--------|
@@ -484,7 +243,7 @@ tmux-resurrect restores), `:ToggleUi2` (experimental message/cmdline UI),
 Commands: `:BufCloseOthers`, `:BufCloseLeft`, `:BufCloseRight` (relative to the
 tabline).
 
-#### Telescope (`<leader>s`)
+### Telescope (`<leader>s`)
 
 | Keys | Action |
 |------|--------|
@@ -508,7 +267,7 @@ tabline).
 | `<leader><leader>` | Find buffers |
 | `<C-r>` | Inside a picker: refresh results, keeping the prompt |
 
-#### LSP
+### LSP
 
 | Keys | Action |
 |------|--------|
@@ -522,7 +281,7 @@ tabline).
 Commands: `:ToggleDiagnostics`, `:ToggleDiagnosticVirtualText`,
 `:ToggleInlayHints`, `:DiagnosticsToQuickfix`, `:LspLog`.
 
-#### Git Hunks (Gitsigns)
+### Git Hunks (Gitsigns)
 
 | Keys | Action |
 |------|--------|
@@ -534,7 +293,7 @@ Commands: `:ToggleDiagnostics`, `:ToggleDiagnosticVirtualText`,
 Inline blame for the current line is on by default. `:ToggleGitBlame` toggles it,
 and `:CopyCommitHash` copies the current line's commit hash.
 
-#### Treesitter
+### Treesitter
 
 | Keys | Mode | Action |
 |------|------|--------|
@@ -553,7 +312,7 @@ and `:CopyCommitHash` copies the current line's commit hash.
 nvim's builtin `an` / `in` (parent / child node) are shadowed by mini.ai's
 `an` / `in` below.
 
-#### Text Objects (mini.ai, mini.indentscope)
+### Text Objects (mini.ai, mini.indentscope)
 
 | Keys | Mode | Action |
 |------|------|--------|
@@ -564,7 +323,7 @@ nvim's builtin `an` / `in` (parent / child node) are shadowed by mini.ai's
 | `ai` / `ii` | x, o | Indent scope with / without border |
 | `[i` / `]i` | n, x, o | Indent scope top / bottom |
 
-#### Surround
+### Surround
 
 | Keys | Mode | Action |
 |------|------|--------|
@@ -574,7 +333,7 @@ nvim's builtin `an` / `in` (parent / child node) are shadowed by mini.ai's
 | `cs{old}{new}` | n | Change surround |
 | `S{char}` | x | Surround selection |
 
-#### Comments (nvim builtin)
+### Comments (nvim builtin)
 
 | Keys | Mode | Action |
 |------|------|--------|
@@ -582,7 +341,7 @@ nvim's builtin `an` / `in` (parent / child node) are shadowed by mini.ai's
 | `gcc` | n | Toggle comment on current line |
 | `gc` | x | Toggle comment on selection |
 
-#### Search & Replace (grug-far)
+### Search & Replace (grug-far)
 
 VS Code-style search panel with separate fields for Search, Replacement, Files Filter
 (supports globs like `src/**/*.cpp`, `!**/test/**`), and Flags (prefilled
@@ -602,7 +361,7 @@ the cursor, `:GrugFarAst` searches structurally with ast-grep. Inside the panel:
 | `<CR>` | Go to location / pick history entry |
 | `q` | Close |
 
-#### Diffview
+### Diffview
 
 `:DiffviewOpen`, `:DiffviewFileHistory`, `:DiffviewClose`. Inside a diffview tab:
 
@@ -612,7 +371,7 @@ the cursor, `:GrugFarAst` searches structurally with ast-grep. Inside the panel:
 | `\co` / `\ct` / `\cb` / `\ca` | diff view | Conflict hunk: choose ours / theirs / base / all |
 | `\cO` / `\cT` / `\cB` / `\cA` | diff view, file panel | Whole file: choose ours / theirs / base / all |
 
-#### Completion (blink.cmp)
+### Completion (blink.cmp)
 
 | Keys | Action |
 |------|--------|
@@ -622,7 +381,7 @@ the cursor, `:GrugFarAst` searches structurally with ast-grep. Inside the panel:
 | `<C-p>` | Prev item / snippet jump |
 | `<C-y>` | Accept (command-line completion) |
 
-#### Markdown (markdown buffers only)
+### Markdown (markdown buffers only)
 
 Emphasis keys: `b` bold, `i` italic, `c` code, `s` strikethrough.
 
@@ -645,7 +404,7 @@ Emphasis keys: `b` bold, `i` italic, `c` code, `s` strikethrough.
 Commands: `:MarkdownPreviewToggle` (browser preview; `:LivePreview start|close`
 underneath), `:RenderMarkdown toggle` (in-buffer rendering).
 
-#### Epoch Converter
+### Epoch Converter
 
 | Command | Action |
 |---------|--------|
@@ -654,3 +413,20 @@ underneath), `:RenderMarkdown toggle` (in-buffer rendering).
 | `:'<,'>EpochCopy` / `:EpochCopy` | Convert range and copy / copy last result |
 | `:EpochSetTimezone <hours>` | Set timezone offset in hours (default `5.5`) |
 | `:EpochSetGranularity <unit>` | Set unit (ns/us/ms/s) |
+
+</details>
+
+## Development
+
+Run `bash tests/install_functions_test.sh` to check the installer with
+stubbed package managers. See [CLAUDE.md](CLAUDE.md) for tool-specific checks.
+
+`auto` and `link` set `core.hooksPath` to `.githooks` in this checkout.
+The [pre-commit hook](.githooks/pre-commit) runs StyLua for Lua, shfmt for
+Bash and shell scripts, and `zsh -n` for zsh files. Missing tools block commits
+that need them. To disable the hooks, run `git config --unset core.hooksPath`.
+
+Formatters edit the working copy, including unstaged hunks. If a formatter
+changes a file, review it, stage the intended changes with `git add -p` and
+commit again. Neovim and the hook both use StyLua from `PATH`. Remove any
+Mason copy with `:MasonUninstall stylua`.

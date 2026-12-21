@@ -23,6 +23,6 @@
   Harness mechanics, `agent role`), so it depends on the claude package being stowed. Move both
   into `agents/.agents/agents/` with tracked symlinks back from `claude/.claude/agents/`.
 
-- README's One-time migration snippet is run by hand on each host after skills move to
+- The “Migrating shared skills” snippet in INSTALL.md is run by hand on each host after skills move to
   `agents/`. Have `prepare_claude` (install_dotfiles.sh) remove old per-file skill dirs whose
   only entry is a `SKILL.md` link, and prune dangling links into the repo, then drop the snippet.

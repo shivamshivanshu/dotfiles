@@ -302,7 +302,7 @@ rm "$hooks"
 	ln -s "$DOTFILES_DIR/codex/.codex/hooks.json" "$hooks"
 	awk '/^\*\*Before pulling the hook migration/ { found=1 }
 		found && /^```/ { if (block++) exit; next }
-		block { print }' "$REPO/README.md" | bash
+		block { print }' "$REPO/INSTALL.md" | bash
 	cp "$seed" codex/.codex/hooks.json
 	prepare_codex
 	[[ ! -L "$hooks" ]]

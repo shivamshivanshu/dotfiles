@@ -110,7 +110,7 @@ zsh order: `/etc/zshenv`, `~/.zshenv`, `/etc/zprofile`, `~/.zprofile`, `/etc/zsh
   and stray stdout breaks `scp`/`sftp`.
 - Bash gets nothing non-interactively (`bash -c` reads no startup file without `BASH_ENV`), and
   login bash reads the first of `~/.bash_profile`, `~/.bash_login`, `~/.profile`, so without the
-  first two it never reaches `~/.bashrc` → `.bashrc.user` unless `~/.profile` sources it (README
+  first two it never reaches `~/.bashrc` → `.bashrc.user` unless `~/.profile` sources it (INSTALL.md
   "Shell startup hook"). Both are known: the first is unfixed, the second is fixed per box, not by
   the installer.
 - Stray `~/*.old` / `*.bak` files mislabel their source (`.zshrc.user.old` held `~/.zshrc`).
@@ -227,7 +227,7 @@ upgrade, not config here — re-check it before building on floats.
   `prepare_codex` seeds missing `config.toml` and `hooks.json` as copies. Codex writes plugin
   and hook trust state to the former, Herdr can add local registrations to the latter.
   `AGENTS.md` links to the shared rules. Both agents' seeds register session startup and rtk.
-  Detach any old stowed hooks link **before pulling** (README “Updating”). Then follow README
+  Detach any old stowed hooks link **before pulling** (INSTALL.md “Updating”). Then follow INSTALL.md
   “Optional tmux notifications” for per-host installation and refresh. Verify plugin discovery
   and Codex `/hooks` trust after changes. Never copy trust state between installations.
 - `rtk/` (Linux only) tracks `config.toml` alone, `--no-folding`: rtk keeps `llm-proxy/`, `plugins/`
