@@ -297,7 +297,8 @@ rm "$hooks"
 	DOTFILES_DIR="$HOME/old"
 	mkdir -p "$DOTFILES_DIR/codex/.codex"
 	cd "$DOTFILES_DIR"
-	cp "$REPO/agent-plugins/codex/hooks/hooks.json" codex/.codex/hooks.json
+	printf '%s\n' '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"local-notify"}]}]}}' >original.json
+	cp original.json codex/.codex/hooks.json
 	ln -s "$DOTFILES_DIR/codex/.codex/hooks.json" "$hooks"
 	awk '/^\*\*Before pulling the hook migration/ { found=1 }
 		found && /^```/ { if (block++) exit; next }
@@ -305,7 +306,7 @@ rm "$hooks"
 	cp "$seed" codex/.codex/hooks.json
 	prepare_codex
 	[[ ! -L "$hooks" ]]
-	cmp "$hooks" "$REPO/agent-plugins/codex/hooks/hooks.json"
+	cmp "$hooks" original.json
 	cmp "$hooks" "$hooks".bak.*
 )
 ok "pre-pull detachment preserves the old hooks after a seed update" "$?" "0"
@@ -315,56 +316,18 @@ ok "existing codex hooks are left alone" "$(cat "$hooks")" "machine local"
 
 python3 - "$REPO" <<'PY'
 import json
-import os
 from pathlib import Path
-import subprocess
 import sys
 
 repo = Path(sys.argv[1])
-plugins = repo / "agent-plugins"
-for agent, variable, filename in (("claude", "CLAUDE_CONFIG_DIR", "settings.json"),
-                                  ("codex", "CODEX_HOME", "hooks.json")):
-    seed = json.loads((repo / agent / f".{agent}" / filename).read_bytes())
-    groups = json.loads((plugins / agent / "hooks/hooks.json").read_bytes())["hooks"]
-    assert set(seed["hooks"]) == {"SessionStart", "PreToolUse"}
-    assert "notify.py" not in json.dumps(seed)
-    request = "Notification" if agent == "claude" else "PermissionRequest"
-    assert set(groups) == {"UserPromptSubmit", "PostToolUse", request, "Stop", "SessionEnd"}
-    assert all(len(event) == len(event[0]["hooks"]) == 1 for event in groups.values())
-    local = {"type": "command", "command": "herdr-agent-state.sh"}
-    custom = {"matcher": "custom", "hooks": groups["Stop"][0]["hooks"][:]}
-    other_event = groups["SessionEnd"][0]["hooks"][0]
-    seed["hooks"]["SessionStart"][0]["hooks"].append(local)
-    seed["hooks"]["Stop"] = [{"hooks": [local, other_event]}, custom]
-    groups["Stop"][0]["hooks"].extend([local, other_event])
-    groups["Stop"].append(custom)
-    path = Path.home() / agent / filename
-    path.parent.mkdir()
-    command = [sys.executable, str(plugins / "migrate_hooks.py"), agent]
-    env = {**os.environ, variable: str(path.parent)}
-    original = json.dumps({**seed, "hooks": {**seed["hooks"], **groups}}).encode()
-    path.write_bytes(original)
-    for _ in range(2):
-        subprocess.run(command, env=env, check=True)
-        assert json.loads(path.read_bytes()) == seed
-        backup, = path.parent.glob("*.bak.*")
-        assert backup.read_bytes() == original
-        assert all(p.stat().st_mode & 0o077 == 0 for p in (path, backup))
-        assert (Path.home() / f".{agent}" / filename).read_text() == "machine local\n"
-    backup.unlink()
-    path.write_text(json.dumps({"hooks": {**groups, "Stop": [{"hooks": {}}]}}))
-    target = path.with_name("target")
-    for symlink in (False, True):
-        if symlink:
-            path.unlink()
-            target.write_bytes(original)
-            path.symlink_to(target)
-        before = path.read_bytes()
-        result = subprocess.run(command, env=env, stderr=subprocess.PIPE)
-        assert result.returncode and path.is_symlink() == symlink and path.read_bytes() == before
-        assert not list(path.parent.glob("*.bak.*"))
+for seed in ("claude/.claude/settings.json", "codex/.codex/hooks.json"):
+    hooks = json.loads((repo / seed).read_bytes())["hooks"]
+    assert set(hooks) == {"SessionStart", "PreToolUse"}
+    assert "notify.py" not in json.dumps(hooks)
 PY
-ok "both plugins migrate only legacy hooks and reject unsafe files" "$?" "0"
+ok "agent seeds leave notifications to the monitor plugin" "$?" "0"
+ok "TPM registers the published agent monitor once" \
+	"$(grep -Fxc "set -g @plugin 'shivamshivanshu/tmux-agent-monitor'" "$REPO/tmux/.tmux.conf")" "1"
 
 mkdir -p "$HOME/.config/herdr"
 herdr_config="$HOME/.config/herdr/config.toml"

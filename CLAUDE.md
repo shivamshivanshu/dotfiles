@@ -76,11 +76,9 @@ system dirs on PATH:
   `alacritty` (unused) have none.
 - claude hooks: `python3 -m py_compile claude/.claude/hooks/*.py` first.
   `session_start.py` — pipe sample event JSON in, check `additionalContext` on stdout.
-  `notify.py` forwards existing `tmux-notify@dotfiles` and user hooks to tmux-agent-monitor.
-  Test checkout resolution and forwarding with `bash tests/notify_test.sh`. Set
-  `TMUX_AGENT_MONITOR_DIR` to an absolute checkout path to also exercise both agents
-  through the real launcher. Check discovery via `claude plugin details tmux-notify@dotfiles`
-  and Codex `/hooks`. Never enable these alongside `monitor-hooks@tmux-agent-monitor`.
+- tmux notifications: run `python3 -m unittest tests.test_notify` from
+  `~/.tmux/plugins/tmux-agent-monitor`. Verify the five hooks per agent via
+  `claude plugin details monitor-hooks@tmux-agent-monitor` and Codex `/hooks`.
 - codex: `imc-codex debug prompt-input x </dev/null` renders what codex is told offline
   (AGENTS.md text, skill list) and runs no hooks. Exercise trusted hooks with
   `imc-codex` in a scratch tmux server with the monitor loaded. Check the agent pane's
@@ -231,8 +229,7 @@ upgrade, not config here — re-check it before building on floats.
   `AGENTS.md` links to the shared rules. Both agents' seeds register session startup and rtk.
   Detach any old stowed hooks link **before pulling** (README “Updating”). Then follow README
   “Optional tmux notifications” for per-host installation and refresh. Verify plugin discovery
-  and Codex `/hooks` trust before running `agent-plugins/migrate_hooks.py` for each agent.
-  Recheck `/hooks` after changes. Never copy trust state between installations.
+  and Codex `/hooks` trust after changes. Never copy trust state between installations.
 - `rtk/` (Linux only) tracks `config.toml` alone, `--no-folding`: rtk keeps `llm-proxy/`, `plugins/`
   and pipeline files in `~/.config/rtk`. Unknown keys are ignored, and a present `[tracking]`,
   `[display]`, `[filters]` or `[limits]` section missing any key (or `[telemetry]` without

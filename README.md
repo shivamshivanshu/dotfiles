@@ -1,11 +1,10 @@
 # Dotfiles ~ Shivam
 
-Managed with [GNU Stow](https://www.gnu.org/software/stow/). Each package
-directory mirrors where its files land in `$HOME`. `STOW_PACKAGES` in
-`install_dotfiles.sh` lists the cross-platform packages, and
-`register_platform_packages()` adds the platform-only ones marked in Layout
-(`dnf` keys on `/etc/fedora-release`, so EL/Rocky do not get it). `tests/` and
-`.githooks/` are not packages. `agent-plugins/` holds two optional local marketplaces.
+[Install](#install) · [Update](#updating) · [Agent notifications](#optional-tmux-notifications) · [Cheatsheet](#cheatsheet) · [Development](#development)
+
+[GNU Stow](https://www.gnu.org/software/stow/) links each package into `$HOME`
+on macOS and Linux. See `STOW_PACKAGES` and `register_platform_packages()` in
+`install_dotfiles.sh` for package selection. The `dnf` package is Fedora-only.
 
 ## Layout
 
@@ -112,52 +111,53 @@ cd ~/dotfiles
 
 ### Optional tmux notifications
 
-Upgrading a host with a linked `~/.codex/hooks.json`? [Detach it before pulling](#updating).
+[`tmux-agent-monitor`](https://github.com/shivamshivanshu/tmux-agent-monitor)
+drives the window colors and agent panel from the same pane state. It needs
+Python 3.9+. `./install_dotfiles.sh auto` installs it through TPM. On an existing
+setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
 
-tmux loads `agent-monitor.tmux` (Python 3.9+) after TPM. It uses the first existing directory
-of `~/.tmux/plugins/tmux-agent-monitor` and `~/shivam/tmux-agent-monitor`. To
-use another checkout, export `TMUX_AGENT_MONITOR_DIR` as an absolute path
-before starting the tmux server and agents. Setting it disables fallback.
-With no checkout you get the plain theme and no agent alerts. With a checkout
-but no agent hooks, the monitor still reads pane screens.
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl-A B` | Open the right-side agent panel |
+| `Ctrl-A A` | Jump to a waiting request or unseen completion |
+| `Ctrl-A Q` | Return to the original pane |
 
-**Use one registration per agent.** For a fresh install, follow the monitor
-README for `monitor-hooks@tmux-agent-monitor`. If `tmux-notify@dotfiles` or
-user hooks already call the stowed `~/.claude/hooks/notify.py`, keep them.
-The script forwards to `bin/agent-monitor-hook` in the same checkout. Enabling
-both plugins would duplicate events and toasts.
+Screen detection works on its own. For prompt and completion events and
+WezTerm alerts, install the monitor's hooks once per agent.
 
-For hosts using the dotfiles compatibility plugins, these are the installation
-commands from this repo after `link` or `auto`. Skip already installed plugins.
+<details>
+<summary>Upgrading from the old dotfiles hooks</summary>
 
-```bash
-claude plugin marketplace add "$PWD/agent-plugins"
-claude plugin install tmux-notify@dotfiles
-
-codex plugin marketplace add "$PWD/agent-plugins"
-codex plugin add tmux-notify@dotfiles
-```
-
-Check `claude plugin details tmux-notify@dotfiles` and Codex `/hooks` in a new
-session. Look for five plugin hooks per agent — `UserPromptSubmit`, `PostToolUse`,
-`Stop`, `SessionEnd` and either Claude `Notification` or Codex `PermissionRequest`.
-Review and trust Codex hooks in `/hooks` before removing old registrations.
-
-On upgrades only, once the corresponding plugin is active, close the agent and
-remove its duplicate user hooks. If discovery or trust failed, keep that agent's
-old hooks. Each command backs up the original file beside it before changing it.
+[Detach a linked Codex hooks file before pulling](#updating). Remove the old
+plugin for each agent that used it before installing its replacement.
 
 ```bash
-python3 agent-plugins/migrate_hooks.py claude  # ${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json
-python3 agent-plugins/migrate_hooks.py codex   # ${CODEX_HOME:-~/.codex}/hooks.json
+claude plugin uninstall --keep-data tmux-notify@dotfiles
+codex plugin remove tmux-notify@dotfiles
 ```
 
-Restart and check for one notification hook per event. Review changed user
-hooks in Codex `/hooks` again. Session startup, rtk and local Herdr registrations
-stay in the user files. Changes to `notify.py` apply immediately. For local hook
-edits, use `/reload-plugins` in Claude or start a new session. If the plugin version
-changed, run `claude plugin update tmux-notify@dotfiles` and restart. In Codex,
-run `codex plugin add tmux-notify@dotfiles` again, restart and check `/hooks`.
+Remove any direct calls to `~/.claude/hooks/notify.py` from Claude's
+`settings.json` and Codex's `hooks.json`. Keep session startup, rtk and Herdr
+entries.
+
+</details>
+
+```bash
+cd ~/.tmux/plugins/tmux-agent-monitor
+
+# Claude Code
+claude plugin marketplace add "$PWD"
+claude plugin install monitor-hooks@tmux-agent-monitor
+
+# Codex
+codex plugin marketplace add "$PWD"
+codex plugin add monitor-hooks@tmux-agent-monitor
+```
+
+Restart the agents to drop cached commands. Check
+`claude plugin details monitor-hooks@tmux-agent-monitor` and review commands in
+Codex `/hooks` before trusting them. Expect five hooks per agent. Recheck after
+[hook updates](https://github.com/shivamshivanshu/tmux-agent-monitor#optional-agent-hooks).
 
 ### Optional Herdr TUI
 
@@ -223,8 +223,7 @@ Pulling first would change the live hooks through the link. Stop on any error.
 
 Review `git diff HEAD -- codex/.codex/hooks.json` and reconcile any tracked edits
 before pulling. Keep machine-local entries such as Herdr in the detached copy.
-After pulling and linking, [check the notification hooks](#optional-tmux-notifications)
-before removing duplicates.
+After linking, [switch any old notification hooks](#optional-tmux-notifications).
 
 After `git pull`, rerun `./install_dotfiles.sh link`, then `check`. If
 `check` reports something missing or too old, rerun `auto` (a too-old nvim or
