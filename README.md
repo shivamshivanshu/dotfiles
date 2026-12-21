@@ -28,6 +28,7 @@ Press `Ctrl-A`, release it, then press the key below. Uppercase letters use Shif
 | Key | Action |
 | --- | --- |
 | `B` | Toggle the right-side agent panel |
+| `G` | Open the wide agent picker |
 | `A` | Jump to a waiting request or unseen completion |
 | `Q` | Return to the pane where you started |
 | `Enter` | Open a shell popup in the current directory |
@@ -39,25 +40,24 @@ drives both the window colors and panel from the same pane state. Screen
 detection works on its own. [Enable the native hooks](INSTALL.md#optional-tmux-notifications)
 for agent events and WezTerm alerts.
 
-The panel starts off in each session. With a [plugin revision that supports
-session mode](INSTALL.md#optional-tmux-notifications), `Ctrl-A B` toggles a
-34-column split on the right. It follows the session's current window and
-leaves focus in your work pane. Use `Ctrl-h/j/k/l` to move as usual. In the
-panel list, `Enter` jumps to an agent and `q` closes the panel.
+The panel starts closed in each session. `Ctrl-A B` toggles a 34-column split
+on the right. It follows the session's current window and leaves focus in
+your work pane. Use `Ctrl-h/j/k/l` to move as usual. In either list, press
+`a` to toggle the WAIT and DONE filter, `Enter` to jump to an agent or
+`q` to close the list.
 
 The panel hides while detached, in windows shared across sessions, or when
 the window is zoomed, has synchronized panes or is under 115 columns wide.
-It returns when those conditions clear. With the [local monitor
-update](INSTALL.md#optional-tmux-notifications), press `a` in the list to
-show only waiting requests and unseen completions.
+It returns when those conditions clear. Use `Ctrl-A G` while the panel is hidden.
 
-Continuum saves every 15 minutes. The local monitor update briefly hides the
+Continuum saves every 15 minutes. The monitor briefly hides the
 panel during those saves and when you press `Ctrl-A Ctrl-S`. This excludes
 the panel from restored layouts and scrollback on either side. Your real
 Claude and Codex panes remain in the save.
 
-Older plugin versions still open a popup. Close it with `q` or `Ctrl-A B`
-before moving between panes.
+Saving a layout leaves chat resume off by default. See
+[optional monitor features](INSTALL.md#optional-monitor-features) for exact
+chat resume and the per-attachment WezTerm feed.
 
 ## Cheatsheet
 

@@ -102,18 +102,15 @@ drives the window colors and agent panel from the same pane state. It needs
 Python 3.9+. `./install_dotfiles.sh auto` installs it through TPM. On an existing
 setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
 
-The [session panel](README.md#tmux) requires
-[tmux-agent-monitor `550ee97`](https://github.com/shivamshivanshu/tmux-agent-monitor/commit/550ee9726d57c08f110933e89060ef6b214317d4)
-or newer. To update an existing checkout, press `Ctrl-A U` and enter
-`tmux-agent-monitor` when TPM asks which plugin to update.
-The panel starts off. Press `Ctrl-A B` to toggle the right split and use
-`Ctrl-h/j/k/l` to move between panes.
+To update an existing checkout, press `Ctrl-A U`, select
+`tmux-agent-monitor` and reload with `Ctrl-A r`. Press `Ctrl-A B` to toggle
+the [session panel](README.md#tmux). Press `a` in the list to toggle the
+attention filter.
 
-The attention filter, sidebar settings and snapshot protection require the
-local, unpublished monitor update. TPM updates alone cannot fetch it yet.
-Load the monitor after tmux-resurrect. With `@agent-monitor-resurrect on`,
-the monitor briefly hides its panel during Continuum saves and the standard
-`Ctrl-A Ctrl-S` save. Check that both use `agent-monitor-resurrect`.
+The supplied config loads the monitor after tmux-resurrect and sets
+`@agent-monitor-resurrect on`. This briefly hides the panel during
+Continuum saves and the standard `Ctrl-A Ctrl-S` save. Check that both
+use `agent-monitor-resurrect`.
 
 ```bash
 tmux show -gv @resurrect-save-script-path
@@ -160,8 +157,34 @@ codex plugin add monitor-hooks@tmux-agent-monitor
 
 Restart the agents to drop cached commands. Check
 `claude plugin details monitor-hooks@tmux-agent-monitor` and review commands in
-Codex `/hooks` before trusting them. Expect five hooks per agent. Recheck after
+Codex `/hooks` before trusting them. Expect six hooks per agent, including
+`SessionStart`. Refresh or reinstall the hook plugins and restart the agents after
 [hook updates](https://github.com/shivamshivanshu/tmux-agent-monitor#optional-agent-hooks).
+Review Codex trust again on each host.
+
+### Optional monitor features
+
+**Chat resume** is off by default. To opt in, add
+`set -g @agent-monitor-resume 'manual'` before TPM starts, reload tmux and
+follow the [chat resume guide](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/INSTALL.md#resuming-saved-chats).
+This requires the agent hooks and stores exact chat IDs and working
+directories locally. Run the following to save a snapshot, then use
+`Ctrl-A G`, followed by `r`, to pick a saved chat.
+
+```bash
+~/.tmux/plugins/tmux-agent-monitor/bin/agent-monitor resume save
+```
+
+**WezTerm summary** publishes counts and ages to the current attachment.
+Run this inside tmux on the intended terminal after each attach or reload.
+
+```bash
+~/.tmux/plugins/tmux-agent-monitor/bin/agent-monitor wezterm summary
+```
+
+Replace `summary` with `off` to stop. A separate
+[WezTerm reader](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/docs/wezterm.md)
+is needed to display the data. The feed is independent of notification hooks.
 
 ## Optional Herdr TUI
 
