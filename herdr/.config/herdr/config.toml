@@ -1,0 +1,75 @@
+onboarding = false
+
+[ui]
+prompt_new_tab_name = false
+
+[ui.toast]
+delivery = "herdr"
+
+[keys]
+prefix = "ctrl+a"
+split_vertical = ["prefix+|", 'prefix+"']
+split_horizontal = ["prefix+-", "prefix+%"]
+focus_pane_left = ["prefix+h", "prefix+left"]
+focus_pane_down = ["prefix+j", "prefix+down"]
+focus_pane_up = ["prefix+k", "prefix+up"]
+focus_pane_right = ["prefix+l", "prefix+right"]
+cycle_pane_next = "prefix+o"
+last_pane = ["prefix+;", "ctrl+\\"]
+close_pane = "prefix+x"
+zoom = "prefix+z"
+resize_mode = "prefix+shift+r"
+copy_mode = "prefix+["
+edit_scrollback = "prefix+shift+e"
+
+new_tab = ["prefix+c", "prefix+shift+c"]
+previous_tab = "prefix+p"
+next_tab = "prefix+n"
+switch_tab = "prefix+1..9"
+rename_tab = "prefix+,"
+close_tab = "prefix+&"
+
+help = "prefix+?"
+detach = "prefix+d"
+reload_config = "prefix+r"
+workspace_picker = "prefix+w"
+new_workspace = "prefix+shift+n"
+rename_workspace = "prefix+shift+w"
+toggle_sidebar = "prefix+shift+b"
+goto = "prefix+shift+g"
+new_worktree = "prefix+shift+t"
+open_notification_target = "prefix+shift+a"
+next_agent = "prefix+shift+j"
+previous_agent = "prefix+shift+k"
+
+[[keys.command]]
+key = "prefix+enter"
+type = "popup"
+command = 'exec "$SHELL" -i'
+description = "Interactive shell in current pane directory"
+width = "80%"
+height = "80%"
+
+[[keys.command]]
+key = "ctrl+h"
+type = "plugin_action"
+command = "smart-splits-backend-herdr.left"
+description = "Navigate left (Neovim/Herdr)"
+
+[[keys.command]]
+key = "ctrl+j"
+type = "plugin_action"
+command = "smart-splits-backend-herdr.down"
+description = "Navigate down (Neovim/Herdr)"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "plugin_action"
+command = "smart-splits-backend-herdr.up"
+description = "Navigate up (Neovim/Herdr)"
+
+[[keys.command]]
+key = "ctrl+l"
+type = "plugin_action"
+command = "smart-splits-backend-herdr.right"
+description = "Navigate right (Neovim/Herdr)"

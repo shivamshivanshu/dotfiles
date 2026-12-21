@@ -280,17 +280,24 @@ printf 'machine local\n' >"$codex_config"
 prepare_codex
 ok "existing codex config.toml is left alone" "$(cat "$codex_config")" "machine local"
 
-tuicr_stow_args="$(
+mkdir -p "$HOME/.config/herdr"
+herdr_config="$HOME/.config/herdr/config.toml"
+printf 'machine local\n' >"$herdr_config"
+unfolded_packages="$(
 	set -- check
 	source "$FUNCS"
 	DOTFILES_DIR="$REPO"
 	stow() {
-		[[ "${!#}" != tuicr ]] || printf '%s\n' "$@"
+		[[ " $* " != *" --no-folding "* ]] || echo "${!#}"
 	}
 	stow_packages
 )"
-ok "installer stows tuicr without folding its config directory" \
-	"$(printf '%s\n' "$tuicr_stow_args" | grep -Fxc -- --no-folding)" "1"
+for pkg in tuicr herdr; do
+	ok "installer stows $pkg without folding its config directory" \
+		"$(printf '%s\n' "$unfolded_packages" | grep -Fxc "$pkg")" "1"
+done
+ok "divergent Herdr config is kept as .pre-stow" "$(cat "$herdr_config.pre-stow")" "machine local"
+ok "divergent Herdr config frees the stow target" "$(exists "$herdr_config")" "no"
 HOME="$REAL_HOME"
 
 echo

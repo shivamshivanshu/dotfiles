@@ -38,12 +38,13 @@ claude/.claude/settings.json     ⇒ ~/.claude/settings.json (copied, not linked
 codex/.codex/AGENTS.md           → ~/.codex/AGENTS.md  (link to agents/.agents/AGENTS.md)
 codex/.codex/hooks.json          → ~/.codex/hooks.json  (codex hooks, reusing claude/.claude/hooks)
 codex/.codex/config.toml         ⇒ ~/.codex/config.toml (seed, copied only when missing)
+herdr/.config/herdr/config.toml  → ~/.config/herdr/config.toml  (optional Herdr TUI)
 rtk/.config/rtk/config.toml      → ~/.config/rtk/config.toml  (Linux only; macOS rtk reads Application Support)
 tuicr/.config/tuicr/config.toml   → ~/.config/tuicr/config.toml
 ```
 
-`claude`, `codex`, `rtk`, `ssh` and `tuicr` are stowed with `--no-folding`, so
-`~/.claude`, `~/.codex`, `~/.config/rtk`, `~/.ssh`, `~/.config/tuicr` and every
+`claude`, `codex`, `herdr`, `rtk`, `ssh` and `tuicr` are stowed with `--no-folding`, so
+`~/.claude`, `~/.codex`, `~/.config/herdr`, `~/.config/rtk`, `~/.ssh`, `~/.config/tuicr` and every
 directory under them stay real (credentials, sessions, keys) and each tracked
 file is linked individually, except the tracked dir symlinks
 `claude/.claude/skills/<shared>`, each linked as one.
@@ -94,9 +95,8 @@ cd ~/dotfiles
 - `link` creates `~/.config`, `~/.local/bin` (so Stow never folds them into
   the repo) and `~/.ssh/sockets` (with `~/.ssh`, mode 700), seeds
   `settings.json` (above), moves a divergent real `~/.ssh/config`,
-  `~/.zshenv`, `~/.codex/AGENTS.md` or (Linux) `~/.config/rtk/config.toml`
-  to `<name>.pre-stow`
-  (an identical one is deleted), stows every
+  `~/.zshenv`, `~/.codex/AGENTS.md`, `~/.config/herdr/config.toml` or (Linux)
+  `~/.config/rtk/config.toml` to `<name>.pre-stow` (an identical one is deleted), stows every
   package, and enables the git hooks. Any other pre-existing real target
   (e.g. a stock `~/.gitconfig`) aborts the whole run at that package —
   earlier packages stay linked; clear it (see
@@ -107,8 +107,20 @@ cd ~/dotfiles
   the terminal); only its config is linked.
 - After a `.pre-stow` move, carry over what you still need: work hosts from
   `~/.ssh/config.pre-stow` go into `~/.ssh/config.local` (optional; the
-  tracked `config` `Include`s it first), and review `~/.zshenv.pre-stow` and
-  (Linux) `~/.config/rtk/config.toml.pre-stow`.
+  tracked `config` `Include`s it first), and review `~/.zshenv.pre-stow`,
+  `~/.config/herdr/config.toml.pre-stow` and (Linux) `~/.config/rtk/config.toml.pre-stow`.
+
+### Optional Herdr TUI
+
+The installer links only `config.toml`. Install Herdr separately if you use it.
+For Ctrl-h/j/k/l across Neovim and Herdr panes, ensure `jq` is on PATH,
+start Neovim once so Lazy installs the backend, then link the plugin on each host.
+
+```bash
+herdr plugin link "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/smart-splits-backend-herdr" --enabled
+```
+
+Use `Ctrl-a ?` for bindings, `Ctrl-a [` for copy mode and `Ctrl-a E` to edit scrollback.
 
 ### Linux: nvim, tmux, stow, fzf, wezterm
 
@@ -169,7 +181,7 @@ Installer regression test (stubs brew/cargo/go/sudo):
 ## Managing symlinks manually
 
 Run from the repo root, and only for plain packages (nvim, tmux, git,
-wezterm, …). `agents`, `claude`, `codex`, `rtk`, `ssh`, `tuicr` and `zsh` need
+wezterm, …). `agents`, `claude`, `codex`, `herdr`, `rtk`, `ssh`, `tuicr` and `zsh` need
 `link`'s flags or pre-stow handling. A bare `stow claude` would link `settings.json`. Run
 `link` once first, or `mkdir -p ~/.config ~/.local/bin`, so Stow does not fold
 those directories into the repo.

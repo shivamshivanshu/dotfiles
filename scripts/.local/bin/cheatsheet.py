@@ -183,6 +183,44 @@ def parse_tmux(root: Path) -> ToolContent:
     )
 
 
+_HERDR_FIELD_RE = re.compile(r"^(\w+)\s*=\s*(.+)$", re.M)
+
+
+def parse_herdr(root: Path) -> ToolContent:
+    text = (root / "herdr/.config/herdr/config.toml").read_text()
+    keys: dict[str, str | list[str]] = {}
+    commands: list[Row] = []
+    for block in re.split(r"(?m)^(?=\[)", text):
+        table, _, body = block.partition("\n")
+        if table not in {"[keys]", "[[keys.command]]"}:
+            continue
+        fields = {k: ast.literal_eval(v) for k, v in _HERDR_FIELD_RE.findall(body)}
+        if table == "[keys]":
+            keys = fields
+        else:
+            commands.append((fields["key"], fields["command"], fields.get("description", "")))
+    descriptions = {
+        "split_vertical": "Split right",
+        "split_horizontal": "Split down",
+        "copy_mode": "Search with / or ?, select with v, copy with y",
+        "edit_scrollback": "Open scrollback in an editor",
+        "last_pane": "Herdr intercepts Ctrl-\\ even in Neovim. Use Ctrl-w p for the previous Neovim window.",
+    }
+    bindings = [
+        (key, action, descriptions.get(action, ""))
+        for action, binding in keys.items()
+        if action != "prefix"
+        for key in ([binding] if isinstance(binding, str) else binding)
+    ]
+    return ToolContent(
+        [Section("Bindings", bindings), Section("Commands", commands)],
+        notes=[
+            f"Use {keys['prefix']} as the prefix.",
+            "The tmux shortcuts for grouped input (b/g/e), extrakto (Tab) and last window (a) are unbound.",
+        ],
+    )
+
+
 _ALIAS_RE = re.compile(r"""alias\s+([\w.-]+)=(['"])(.*?)\2""")
 _FUNC_RE = re.compile(r"^([A-Za-z]\w*)\(\)\s*\{", re.M)
 _USAGE_RE = re.compile(r"usage:\s*([^\"']+)")
@@ -607,6 +645,7 @@ def parse_tuicr(root: Path) -> ToolContent:
 
 PARSERS: list[tuple[str, Callable[[Path], ToolContent]]] = [
     ("tmux", parse_tmux),
+    ("herdr", parse_herdr),
     ("shell", parse_shell),
     ("wezterm", parse_wezterm),
     ("aerospace (macOS)", parse_aerospace),

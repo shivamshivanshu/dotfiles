@@ -85,7 +85,7 @@ GO_PACKAGES=(
 )
 
 # Alacritty is provided by the OS; only its config is linked.
-STOW_PACKAGES=(nvim tmux git alacritty wezterm bash zsh agents claude codex shell scripts ssh tuicr)
+STOW_PACKAGES=(nvim tmux herdr git alacritty wezterm bash zsh agents claude codex shell scripts ssh tuicr)
 
 # Platform-specific requirements. Registering them up front (rather than while
 # installing) keeps 'manual' and 'check' honest about what this host needs.
@@ -439,6 +439,10 @@ prepare_codex() {
 	preserve_pre_stow "$HOME/.codex/AGENTS.md" "$DOTFILES_DIR/codex/.codex/AGENTS.md"
 }
 
+prepare_herdr() {
+	preserve_pre_stow "$HOME/.config/herdr/config.toml" "$DOTFILES_DIR/herdr/.config/herdr/config.toml"
+}
+
 # rtk init leaves a real config.toml; macOS reads Application Support instead, so it stays untracked there.
 prepare_rtk() {
 	[[ "$OS" == Linux ]] || return 0
@@ -459,6 +463,7 @@ stow_packages() {
 	prepare_agents
 	prepare_claude
 	prepare_codex
+	prepare_herdr
 	prepare_ssh
 	prepare_rtk
 	prepare_zsh
@@ -467,7 +472,7 @@ stow_packages() {
 		local flags=(--restow --target="$HOME" --dir="$DOTFILES_DIR" --ignore='__pycache__')
 		# Keep runtime state and secrets outside the repo.
 		case "$pkg" in
-		claude | codex | rtk | ssh | tuicr) flags+=(--no-folding) ;;
+		claude | codex | herdr | rtk | ssh | tuicr) flags+=(--no-folding) ;;
 		esac
 		[[ "$pkg" == claude ]] && flags+=(--ignore='settings\.json')
 		[[ "$pkg" == codex ]] && flags+=(--ignore='config\.toml')
