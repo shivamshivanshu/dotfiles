@@ -76,13 +76,15 @@ system dirs on PATH:
   `alacritty` (unused) have none.
 - claude hooks: `python3 -m py_compile claude/.claude/hooks/*.py` first.
   `session_start.py` — pipe sample event JSON in, check `additionalContext` on stdout.
-- tmux notifications: run `python3 -m unittest tests.test_notify` from
-  `~/.tmux/plugins/tmux-agent-monitor`. Verify the six hooks per agent via
-  `claude plugin details monitor-hooks@tmux-agent-monitor` and Codex `/hooks`.
+- tmux notifications: run `python3.14 -m unittest tests.test_notify tests.test_report`
+  from `~/.tmux/plugins/tmux-agent-monitor`. Verify nine Claude hooks with
+  `claude plugin details monitor-hooks@tmux-agent-monitor` and seven trusted
+  Codex hooks in `/hooks`. Both should include `Interrupt`.
 - codex: `imc-codex debug prompt-input x </dev/null` renders what codex is told offline
   (AGENTS.md text, skill list) and runs no hooks. Exercise trusted hooks with
   `imc-codex` in a scratch tmux server with the monitor loaded. Check the agent pane's
-  `@am_mark` and the rendered window strip. The monitor owns state and toast tests.
+  `@am_mark` and the sidebar. Use `bin/agent-monitor explain %1 --json` with
+  the actual pane ID to verify the hook source. The monitor owns state and toast tests.
 - Keybind/plugin swaps claiming parity: verify each key's *behaviour* end to end, including
   tmux/pane crossing — not just that the mapping exists.
 - After any keybind, alias, or shell-function change: `scripts/.local/bin/cheatsheet.py --dump`,
@@ -228,7 +230,7 @@ upgrade, not config here — re-check it before building on floats.
   and hook trust state to the former, Herdr can add local registrations to the latter.
   `AGENTS.md` links to the shared rules. Both agents' seeds register session startup and rtk.
   Detach any old stowed hooks link **before pulling** (INSTALL.md “Updating”). Then follow INSTALL.md
-  “Optional tmux notifications” for per-host installation and refresh. Verify plugin discovery
+  “Install agent hooks” and “Update agent hooks” on each host. Verify plugin discovery
   and Codex `/hooks` trust after changes. Never copy trust state between installations.
 - `rtk/` (Linux only) tracks `config.toml` alone, `--no-folding`: rtk keeps `llm-proxy/`, `plugins/`
   and pipeline files in `~/.config/rtk`. Unknown keys are ignored, and a present `[tracking]`,

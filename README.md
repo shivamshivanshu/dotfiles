@@ -4,7 +4,7 @@ My macOS and Linux setup for WezTerm, tmux, Neovim, zsh, Bash, Claude Code
 and Codex. [GNU Stow](https://www.gnu.org/software/stow/) links each package
 into `$HOME`. For example, [tmux/.tmux.conf](tmux/.tmux.conf) becomes `~/.tmux.conf`.
 
-**[Install](INSTALL.md)** · [Update an existing machine](INSTALL.md#updating) · [Package layout](INSTALL.md#layout) · [Agent hooks](INSTALL.md#optional-tmux-notifications)
+**[Install](INSTALL.md)** · [Update an existing machine](INSTALL.md#updating) · [Package layout](INSTALL.md#layout) · [Agent hooks](INSTALL.md#install-agent-hooks)
 
 ## Quick reference
 
@@ -50,7 +50,7 @@ after the normal keys. Agent Desk itself comes from GitHub.
    [agent_desk.lua](wezterm/.config/wezterm/plugins/agent_desk.lua). Reload
    WezTerm with `Ctrl-M r`.
 3. On the remote host, [install or update the dotfiles](INSTALL.md) and
-   [refresh the tmux monitor](INSTALL.md#wezterm-agent-notifications).
+   [install or update the monitor and agent hooks](INSTALL.md#tmux-agent-monitor).
    Reload an existing tmux server with `Ctrl-A r`. WezTerm runs only on the Mac.
 4. In a new WezTerm tab outside local tmux, run `ssh dev`, then
    `tmux new-session -A -s main`. Start an agent and check `Ctrl-M o` →
@@ -66,14 +66,26 @@ Press `Ctrl-A`, release it, then press the key below. Uppercase letters use Shif
 | `B` | Toggle the right-side agent panel |
 | `G` | Open the wide agent picker |
 | `A` | Jump to a waiting request or unseen completion |
+| `J` / `K` | Jump to the next or previous agent |
+| `V` | Preview an agent without clearing its unread status |
+| `N` | Name the current agent or clear its label |
 | `Q` | Return to the pane where you started |
 | `Enter` | Open a shell popup in the current directory |
 | `r` | Reload the configuration |
 | `I` | Install missing plugins through TPM |
+| `U` | Update plugins through TPM |
 
 [tmux-agent-monitor](https://github.com/shivamshivanshu/tmux-agent-monitor)
-shows each Claude Code and Codex pane in the sidebar. Screen detection
-works on its own. The [WezTerm feed and desktop alerts](INSTALL.md#wezterm-agent-notifications)
+finds Claude Code and Codex processes across sessions on one tmux server.
+Install the [Claude Code and Codex plugins](INSTALL.md#install-agent-hooks) on each
+host for RUN, WAIT and DONE. A newly detected agent shows IDLE until its
+first status event. Only an explicit preview reads the pane's text.
+
+The `CX` alias starts Codex with `--approve-for-me`, so automatic reviews
+stay RUN and send no approval toast. Restart Codex with the appropriate
+flags if you change reviewers.
+
+The [WezTerm feed and desktop alerts](INSTALL.md#wezterm-agent-notifications)
 start automatically for local WezTerm and direct WezTerm SSH to
 `sshivans-mucs`. Use plain SSH for this workflow. Mosh drops the messages.
 

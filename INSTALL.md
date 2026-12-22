@@ -1,6 +1,6 @@
 # Installing the dotfiles
 
-[New machine](#new-machine) · [Updating](#updating) · [Agent hooks](#optional-tmux-notifications) · [Stow conflicts](#managing-symlinks-manually) · [Usage](README.md)
+[New machine](#new-machine) · [Updating](#updating) · [Agent hooks](#install-agent-hooks) · [Stow conflicts](#managing-symlinks-manually) · [Usage](README.md)
 
 ## New machine
 
@@ -22,6 +22,11 @@ cd ~/dotfiles
 Keep the checkout in place. [GNU Stow](https://www.gnu.org/software/stow/)
 links files in your home directory back to it. After installation, connect your
 [shell startup files](#shell-startup-hook) and open a new terminal.
+
+**Install the Claude Code and Codex plugins separately.** The installer
+sets up the tmux monitor through TPM. For live agent status and alerts,
+[add `monitor-hooks`](#install-agent-hooks) to each CLI you use on every host
+where it runs, including SSH hosts.
 
 ### Installer commands
 
@@ -93,9 +98,9 @@ git pull
   changes by hand. New and deleted files need `link`. Edits to linked files
   are already visible on disk.
 - For a new tmux plugin, reload with `Ctrl-A r` and install with `Ctrl-A I`.
-  [Migrate old notification hooks](#optional-tmux-notifications) on each host.
+  [Migrate old notification hooks](#install-agent-hooks) on each host.
 
-## Optional tmux notifications
+## tmux agent monitor
 
 [`tmux-agent-monitor`](https://github.com/shivamshivanshu/tmux-agent-monitor)
 provides the agent panel. It requires Python 3.14+ with curses. The shared
@@ -113,9 +118,9 @@ and restart agents from an updated shell.
 setup, press `Ctrl-A r` to reload, then `Ctrl-A I` to install missing plugins.
 
 TPM clones `shivamshivanshu/tmux-agent-monitor` from GitHub into
-`~/.tmux/plugins/tmux-agent-monitor`. Both agent marketplaces below use
-that checkout. You can keep a development clone elsewhere without affecting
-the running monitor.
+`~/.tmux/plugins/tmux-agent-monitor`. The hooks run the monitor from that
+checkout. Each agent can load its hook definitions from the checkout or
+from a separate GitHub marketplace. Choose one source per agent on each host.
 
 To update an existing checkout, press `Ctrl-A U`, select
 `tmux-agent-monitor` and reload with `Ctrl-A r`. Press `Ctrl-A B` to toggle
@@ -136,9 +141,13 @@ Calling the upstream save script directly bypasses protection. Custom
 bindings stay in place. Close the panel yourself before using a save path
 that bypasses the monitor. Existing backups remain unchanged.
 
-Screen detection and [WezTerm notifications](#wezterm-agent-notifications)
-work without native agent hooks. For additional prompt and completion
-events, install the monitor's hooks once per agent.
+### Install agent hooks
+
+The monitor discovers processes on its own. Install the `monitor-hooks`
+plugin in **both Claude Code and Codex** if you use both. Repeat this on
+the Mac and each SSH host to get RUN, WAIT, DONE and desktop alerts.
+Without status events, a newly discovered agent stays IDLE. Only an
+explicit preview reads terminal text.
 
 <details>
 <summary>Upgrading from the old dotfiles hooks</summary>
@@ -163,24 +172,57 @@ hooks use the same TPM checkout as tmux.
 
 </details>
 
+For a fresh install using the local TPM checkout, run the commands for
+each agent you use. For a GitHub marketplace, replace the first line with
+`source_repo=shivamshivanshu/tmux-agent-monitor`.
+
 ```bash
-cd ~/.tmux/plugins/tmux-agent-monitor
+source_repo="$HOME/.tmux/plugins/tmux-agent-monitor"
 
 # Claude Code
-claude plugin marketplace add "$PWD"
+claude plugin marketplace add "$source_repo"
 claude plugin install monitor-hooks@tmux-agent-monitor
 
 # Codex
-codex plugin marketplace add "$PWD"
+codex plugin marketplace add "$source_repo"
 codex plugin add monitor-hooks@tmux-agent-monitor
 ```
 
-Restart the agents to drop cached commands. Check
-`claude plugin details monitor-hooks@tmux-agent-monitor` and review commands in
-Codex `/hooks` before trusting them. Expect six hooks per agent, including
-`SessionStart`. Refresh or reinstall the hook plugins and restart the agents after
-[hook updates](https://github.com/shivamshivanshu/tmux-agent-monitor#optional-agent-hooks).
-Review Codex trust again on each host.
+### Update agent hooks
+
+Update TPM first with `Ctrl-A U` or the command below, then reload tmux
+with `Ctrl-A r`. A local marketplace can report “latest” while the checkout
+is still on an older version.
+
+```bash
+git -C "$HOME/.tmux/plugins/tmux-agent-monitor" pull --ff-only origin main
+```
+
+Check each agent's source with `claude plugin marketplace list` or
+`codex plugin marketplace list`. Follow the matching instructions per agent.
+
+**Local TPM checkout** (used by Claude on `sshivans-mucs`). Claude reads the
+updated folder on restart. Refresh the cached Codex copy with
+`codex plugin add monitor-hooks@tmux-agent-monitor`.
+
+**GitHub marketplace** (such as on the Mac). Refresh each marketplace
+and its installed plugin.
+
+```bash
+claude plugin marketplace update tmux-agent-monitor &&
+  claude plugin update monitor-hooks@tmux-agent-monitor --scope user
+
+codex plugin marketplace upgrade tmux-agent-monitor &&
+  codex plugin add monitor-hooks@tmux-agent-monitor
+```
+
+### Verify agent hooks
+
+After installation or an update, restart the agents. Check
+`claude plugin details monitor-hooks@tmux-agent-monitor` for nine Claude
+hooks and review the seven Codex commands in `/hooks` before trusting them.
+Both sets include `Interrupt` in version 1.1.0. Trust is local to each host.
+See the [hook event reference](https://github.com/shivamshivanshu/tmux-agent-monitor#agent-hooks).
 
 ### Optional monitor features
 
@@ -197,8 +239,13 @@ directories locally. Run the following to save a snapshot, then use
 
 ### WezTerm agent notifications
 
+**Publisher support** — WezTerm with [Agent Desk](https://github.com/shivamshivanshu/wezterm-agent-desk)
+is supported. Other terminal integrations are TBD. The tmux sidebar works
+independently of the publisher.
+
 Install WezTerm and Agent Desk on the Mac only. Both tmux hosts need
-the current TPM monitor and Python 3.14+ with curses. On each existing
+the current TPM monitor, [agent hooks](#install-agent-hooks) and
+Python 3.14+ with curses. On each existing
 host, from the updated dotfiles checkout, run
 
 ```bash
@@ -206,7 +253,8 @@ stow --restow -t "$HOME" tmux
 git -C "$HOME/.tmux/plugins/tmux-agent-monitor" pull --ff-only origin main
 ```
 
-Reload tmux with `Ctrl-A r`. On the Mac, restow `wezterm` too and press
+Reload tmux with `Ctrl-A r` and [refresh the hooks](#update-agent-hooks)
+for the configured marketplace. On the Mac, restow `wezterm` too and press
 `Ctrl-M r`. The [Agent Desk module](wezterm/.config/wezterm/plugins/agent_desk.lua)
 loads the GitHub plugin. In WezTerm, open **Open project or connection**
 from `Ctrl-M o` and choose **SSH mucs**, or run `ssh sshivans@sshivans-mucs`
