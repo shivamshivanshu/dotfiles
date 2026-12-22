@@ -13,6 +13,7 @@ into `$HOME`. For example, [tmux/.tmux.conf](tmux/.tmux.conf) becomes `~/.tmux.c
 | Open the [keybinding cheatsheet](#cheatsheet) | `cheatsheet` |
 | Move between Neovim splits and tmux panes | `Ctrl-h/j/k/l` |
 | Toggle the [agent panel](#tmux) | `Ctrl-A B` |
+| Search [Agent Desk](#wezterm) commands | `Ctrl-M o` |
 | Search [shell history](#shell) | `Ctrl-R` |
 | Switch [Git worktrees](#git-worktrees) | `gwts` |
 | Search [Neovim keymaps](#neovim) | `Space s k` |
@@ -20,6 +21,41 @@ into `$HOME`. For example, [tmux/.tmux.conf](tmux/.tmux.conf) becomes `~/.tmux.c
 
 See also [Claude Code and Codex](#claude-code-and-codex) and
 [development checks](#development).
+
+## WezTerm
+
+Press `Ctrl-M`, release it, then press `o`. Search for **Agent inbox** to
+see local and remote agents, or **Activity timeline** to review recent
+changes. Use `Ctrl-M a` for attention, `Ctrl-M b` to go back and `Ctrl-M w`
+for open tabs. Inside the selected terminal, `Ctrl-A A` jumps to the agent.
+
+**Open workspace template** creates or reuses a tmux session with Neovim
+and a shell. Projects appear for existing checkouts of dotfiles, Agent Desk
+and Agent Monitor under `~/shivam`. Agent launches and resumes use the
+interactive zsh aliases `CC` and `CX`, including their sandbox and approval
+flags. Local history and prompt search stay off.
+
+Each plugin has a [Lua module](wezterm/.config/wezterm/plugins) loaded
+after the normal keys. Agent Desk itself comes from GitHub.
+
+### Adding a remote host
+
+1. Run `hostname -s` on the remote machine. Add that short hostname to
+   the `trusted` set in [wezterm-agents.py](tmux/.config/tmux/wezterm-agents.py).
+   For example, if the SSH alias is `dev` and the machine reports `devbox2`,
+   add `"devbox2",` below `"sshivans-mucs",`. Only add hosts where you trust
+   the SSH clients and have disabled competing desktop notification hooks.
+2. To launch it from `Ctrl-M o` → **Open project or connection**, optionally
+   add `{ name = "devbox2", target = "dev" },` to the `connections` table in
+   [agent_desk.lua](wezterm/.config/wezterm/plugins/agent_desk.lua). Reload
+   WezTerm with `Ctrl-M r`.
+3. On the remote host, [install or update the dotfiles](INSTALL.md) and
+   [refresh the tmux monitor](INSTALL.md#wezterm-agent-notifications).
+   Reload an existing tmux server with `Ctrl-A r`. WezTerm runs only on the Mac.
+4. In a new WezTerm tab outside local tmux, run `ssh dev`, then
+   `tmux new-session -A -s main`. Start an agent and check `Ctrl-M o` →
+   **Agent inbox**. Plain SSH carries the feed and desktop alerts automatically.
+   Mosh drops both.
 
 ## tmux
 
@@ -36,9 +72,10 @@ Press `Ctrl-A`, release it, then press the key below. Uppercase letters use Shif
 | `I` | Install missing plugins through TPM |
 
 [tmux-agent-monitor](https://github.com/shivamshivanshu/tmux-agent-monitor)
-shows each Claude Code and Codex pane in the sidebar. Screen
-detection works on its own. [Enable the native hooks](INSTALL.md#optional-tmux-notifications)
-for agent events and WezTerm alerts.
+shows each Claude Code and Codex pane in the sidebar. Screen detection
+works on its own. The [WezTerm feed and desktop alerts](INSTALL.md#wezterm-agent-notifications)
+start automatically for local WezTerm and direct WezTerm SSH to
+`sshivans-mucs`. Use plain SSH for this workflow. Mosh drops the messages.
 
 The 34-column panel opens on the right by default. `Ctrl-A B` toggles it
 for the session. It follows the session's current window and leaves focus in
@@ -57,7 +94,7 @@ Claude and Codex panes remain in the save.
 
 Saving a layout leaves chat resume off by default. See
 [optional monitor features](INSTALL.md#optional-monitor-features) for exact
-chat resume and the per-attachment WezTerm feed.
+chat resume.
 
 ## Cheatsheet
 

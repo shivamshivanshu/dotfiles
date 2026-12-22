@@ -136,8 +136,9 @@ Calling the upstream save script directly bypasses protection. Custom
 bindings stay in place. Close the panel yourself before using a save path
 that bypasses the monitor. Existing backups remain unchanged.
 
-Screen detection works on its own. For prompt and completion events and
-WezTerm alerts, install the monitor's hooks once per agent.
+Screen detection and [WezTerm notifications](#wezterm-agent-notifications)
+work without native agent hooks. For additional prompt and completion
+events, install the monitor's hooks once per agent.
 
 <details>
 <summary>Upgrading from the old dotfiles hooks</summary>
@@ -190,16 +191,53 @@ directories locally. Run the following to save a snapshot, then use
 ~/.tmux/plugins/tmux-agent-monitor/bin/agent-monitor resume save
 ```
 
-**WezTerm summary** publishes counts and ages to the current attachment.
-Run this inside tmux on the intended terminal after each attach or reload.
+### WezTerm agent notifications
+
+Install WezTerm and Agent Desk on the Mac only. Both tmux hosts need
+the current TPM monitor and Python 3.14+ with curses. On each existing
+host, from the updated dotfiles checkout, run
 
 ```bash
-~/.tmux/plugins/tmux-agent-monitor/bin/agent-monitor wezterm summary
+stow --restow -t "$HOME" tmux
+git -C "$HOME/.tmux/plugins/tmux-agent-monitor" pull --ff-only origin main
 ```
 
-Replace `summary` with `off` to stop. A separate
-[WezTerm reader](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/docs/wezterm.md)
-is needed to display the data. The feed is independent of notification hooks.
+Reload tmux with `Ctrl-A r`. On the Mac, restow `wezterm` too and press
+`Ctrl-M r`. The [Agent Desk module](wezterm/.config/wezterm/plugins/agent_desk.lua)
+loads the GitHub plugin. In WezTerm, open **Open project or connection**
+from `Ctrl-M o` and choose **SSH mucs**, or run `ssh sshivans@sshivans-mucs`
+in a separate tab outside local tmux. Attach to remote tmux as usual.
+Mosh strips OSC 1337 and OSC 9. Reattach the same server over plain SSH.
+
+The [attachment helper](tmux/.config/tmux/wezterm-agents.py) runs after
+TPM, attach and detach. It matches a local WezTerm GUI process and pane
+tty. On `sshivans-mucs` it also accepts SSH clients that report WezTerm.
+The terminal report identifies the application but does not authenticate
+it. If the terminal does not identify itself within two seconds, the
+helper skips the SSH client. Use this rule only for trusted SSH clients.
+Other hosts and standalone mux servers can opt in manually.
+
+Eligible clients receive the OSC 1337 detail feed. One per server gets
+OSC 9 alerts for new input and approval requests. Existing requests are
+silent. The current recipient keeps priority. If it detaches, the helper
+tries the oldest remaining eligible attachment first. The automatic
+opt-in assumes only the updated monitor hooks or no hooks send alerts.
+Remove old notifiers before enabling this setup.
+
+For manual opt-in on a trusted attachment, run inside that tmux client
+
+```bash
+am="$HOME/.tmux/plugins/tmux-agent-monitor/bin/agent-monitor"
+"$am" wezterm detail && "$am" alerts on --confirm-hooks
+```
+
+Manual consent ends on detach or reload. To stop automatic enrollment,
+export `TMUX_AGENT_DESK_AUTO=0` before starting tmux. On a running server
+use `tmux set-environment -g TMUX_AGENT_DESK_AUTO 0` and reload. Otherwise
+an attach, detach or reload may re-enable the feed. After the monitor takes
+over, native hook alerts stay silent even with no recipient. Use
+`"$am" alerts restore-hooks` to return alerts to the native hooks.
+See [delivery limits](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/docs/wezterm.md).
 
 ## Optional Herdr TUI
 
