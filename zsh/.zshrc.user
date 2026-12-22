@@ -10,3 +10,6 @@ if [[ -d ~/.zshrc.d ]]; then
 	done
 	unset rc
 fi
+
+# Added by IMC Claude Wrapper
+export PATH="$HOME/.local/bin:$PATH"
