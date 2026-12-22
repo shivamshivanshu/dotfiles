@@ -104,9 +104,9 @@ panel during those saves and when you press `Ctrl-A Ctrl-S`. This excludes
 the panel from restored layouts and scrollback on either side. Your real
 Claude and Codex panes remain in the save.
 
-Saving a layout leaves chat resume off by default. See
-[optional monitor features](INSTALL.md#optional-monitor-features) for exact
-chat resume.
+Each save also records the exact Claude and Codex chats. Restoring the
+layout reopens them in their panes. See
+[chat resume](INSTALL.md#optional-monitor-features) for the requirements.
 
 ## Cheatsheet
 
