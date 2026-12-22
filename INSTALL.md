@@ -144,11 +144,15 @@ events, install the monitor's hooks once per agent.
 <summary>Upgrading from the old dotfiles hooks</summary>
 
 [Detach a linked Codex hooks file before pulling](#updating). Remove the old
-plugin for each agent that used it before installing its replacement.
+plugin and its marketplace for each agent that used it before installing its
+replacement. The marketplace directory no longer exists, and a leftover entry
+makes `codex plugin marketplace list` fail.
 
 ```bash
 claude plugin uninstall --keep-data tmux-notify@dotfiles
+claude plugin marketplace remove dotfiles
 codex plugin remove tmux-notify@dotfiles
+codex plugin marketplace remove dotfiles
 ```
 
 Remove any direct calls to `~/.claude/hooks/notify.py` from Claude's
