@@ -63,7 +63,7 @@ Press `Ctrl-A`, release it, then press the key below. Uppercase letters use Shif
 
 | Key | Action |
 | --- | --- |
-| `B` | Toggle the right-side agent panel |
+| `B` | Toggle the left-side agent panel |
 | `G` | Open the wide agent picker |
 | `A` | Jump to a waiting request or unseen completion |
 | `J` / `K` | Jump to the next or previous agent |
@@ -89,7 +89,7 @@ The [WezTerm feed and desktop alerts](INSTALL.md#wezterm-agent-notifications)
 start automatically for local WezTerm and direct WezTerm SSH to
 `sshivans-mucs`. Use plain SSH for this workflow. Mosh drops the messages.
 
-The 34-column panel opens on the right by default. `Ctrl-A B` toggles it
+The 34-column panel opens on the left. `Ctrl-A B` toggles it
 for the session. It follows the session's current window and leaves focus in
 your work pane. Use `Ctrl-h/j/k/l` to move as usual. In either list, press
 `a` to toggle the WAIT and DONE filter, `Enter` to jump to an agent or
