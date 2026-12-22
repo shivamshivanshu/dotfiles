@@ -105,7 +105,8 @@ the panel from restored layouts and scrollback on either side. Your real
 Claude and Codex panes remain in the save.
 
 Each save also records the exact Claude and Codex chats. Restoring the
-layout reopens them in their panes. See
+layout runs `CC --resume` or `CX resume` with that chat in its pane, or opens
+the chat picker if the ID is unknown. See
 [chat resume](INSTALL.md#optional-monitor-features) for the requirements.
 
 ## Cheatsheet

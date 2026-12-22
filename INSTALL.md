@@ -226,17 +226,12 @@ See the [hook event reference](https://github.com/shivamshivanshu/tmux-agent-mon
 
 ### Optional monitor features
 
-**Chat resume** is on through `@agent-monitor-resume auto`. After enabling
+**Chat resume** is on through `@agent-monitor-resurrect on`. After enabling
 it on a running server, reload tmux, submit a prompt in each open chat and
 see the [chat resume guide](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/INSTALL.md#resuming-saved-chats).
-This requires the agent hooks and stores exact chat IDs and working
-directories locally. Continuum turns off its autosave and startup restore
-when another tmux server is running. To pick a chat by hand instead, save a
-snapshot as below, then use `Ctrl-A G`, followed by `r`.
-
-```bash
-~/.tmux/plugins/tmux-agent-monitor/bin/agent-monitor resume save
-```
+This requires the agent hooks, and keeps exact chat IDs in tmux and its save
+files. Continuum turns off its autosave and startup restore when another tmux
+server is running.
 
 ### WezTerm agent notifications
 
