@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
+TMUX = shutil.which("tmux") or "tmux"
 MONITOR = Path.home() / ".tmux/plugins/tmux-agent-monitor/bin/agent-monitor"
 CLIENT = (
     "#{pid} #{@am_epoch} #{client_created} #{client_pid} #{client_name} #{client_tty} "
@@ -29,7 +30,7 @@ def output(*args: str) -> str:
 
 
 def clients() -> dict[Client, str]:
-    rows = output("tmux", "list-clients", "-f", "#{==:#{client_control_mode},0}", "-F", CLIENT)
+    rows = output(TMUX, "list-clients", "-f", "#{==:#{client_control_mode},0}", "-F", CLIENT)
     result = {}
     for row in rows.splitlines():
         server, epoch, created, pid, name, tty, term = row.split(" ", 6)
