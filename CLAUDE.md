@@ -76,7 +76,7 @@ system dirs on PATH:
   `alacritty` (unused) have none.
 - claude hooks: `python3 -m py_compile claude/.claude/hooks/*.py` first.
   `session_start.py` — pipe sample event JSON in, check `additionalContext` on stdout.
-- tmux notifications: run `python3.14 -m unittest tests.test_notify tests.test_report`
+- tmux notifications: run `python3.14 -m unittest tests.test_notify tests.test_report tests.test_finish`
   from `~/.tmux/plugins/tmux-agent-monitor`. Verify nine Claude hooks with
   `claude plugin details monitor-hooks@tmux-agent-monitor` and seven trusted
   Codex hooks in `/hooks`. Both should include `Interrupt`.

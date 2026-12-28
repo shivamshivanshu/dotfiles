@@ -127,8 +127,8 @@ To update an existing checkout, press `Ctrl-A U`, select
 the [session panel](README.md#tmux). Press `a` in the list to toggle the
 attention filter.
 
-The supplied config loads the monitor after tmux-resurrect and sets
-`@agent-monitor-resurrect on`. This briefly hides the panel during
+The supplied config loads the monitor after tmux-resurrect. Monitor settings
+live in the plugin's `config.toml`, where `resurrect = true` briefly hides the panel during
 Continuum saves and the standard `Ctrl-A Ctrl-S` save. Check that both
 use `agent-monitor-resurrect`.
 
@@ -226,7 +226,7 @@ See the [hook event reference](https://github.com/shivamshivanshu/tmux-agent-mon
 
 ### Optional monitor features
 
-**Chat resume** is on through `@agent-monitor-resurrect on`. After enabling
+**Chat resume** is on through `resurrect = true` in the plugin's `config.toml`. After enabling
 it on a running server, reload tmux, submit a prompt in each open chat and
 see the [chat resume guide](https://github.com/shivamshivanshu/tmux-agent-monitor/blob/main/INSTALL.md#resuming-saved-chats).
 This requires the agent hooks, and keeps exact chat IDs in tmux and its save
