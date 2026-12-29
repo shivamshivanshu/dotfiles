@@ -26,6 +26,12 @@ function M.apply(config)
 			mods = "CMD",
 			action = wezterm.action.OpenLinkAtMouseCursor,
 		},
+		{
+			event = { Up = { streak = 1, button = "Left" } },
+			mods = "CMD",
+			mouse_reporting = true,
+			action = wezterm.action.OpenLinkAtMouseCursor,
+		},
 	}
 end
 
