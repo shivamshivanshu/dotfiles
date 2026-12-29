@@ -7,19 +7,22 @@ local bin = mac and "/opt/homebrew/bin/" or ""
 local editor = { bin .. "nvim", "." }
 local python = wezterm.home_dir .. "/.local/bin/python3.14"
 
-local function projects()
+local workspace = wezterm.home_dir .. "/shivam"
+local checkout = workspace .. "/wezterm-agent-desk"
+local windows = { { name = "edit", args = editor }, { name = "shell" } }
+
+local function projects(legacy)
 	local result = {}
 	local function add(name, repo)
-		local path = wezterm.home_dir .. "/shivam/" .. repo
+		local path = workspace .. "/" .. repo
 		if #wezterm.glob(path) == 0 then
 			return
 		end
-		local windows = { { name = "edit", args = editor }, { name = "shell" } }
-		table.insert(result, {
-			name = name,
-			path = path,
-			templates = { { name = repo .. "-dev", windows = windows } },
-		})
+		local project = { name = name, path = path }
+		if legacy then
+			project.templates = { { name = repo .. "-dev", windows = windows } }
+		end
+		table.insert(result, project)
 	end
 
 	add("Dotfiles", "dotfiles")
@@ -33,16 +36,23 @@ local function alias_command(name)
 	return { "/bin/zsh", "-ic", command, name }
 end
 
+local function load_desk()
+	if #wezterm.glob(checkout .. "/plugin/catalog.lua") > 0 then
+		return dofile(checkout .. "/plugin/init.lua"), checkout
+	end
+	return wezterm.plugin.require("https://github.com/shivamshivanshu/wezterm-agent-desk")
+end
+
 function M.apply(config)
-	local ok, desk = pcall(wezterm.plugin.require, "https://github.com/shivamshivanshu/wezterm-agent-desk")
+	local ok, desk, root = pcall(load_desk)
 	if not ok then
 		wezterm.log_warn("Agent Desk unavailable: " .. tostring(desk))
 		return
 	end
 
-	desk.apply_to_config(config, {
+	local options = {
 		keys = keys.agent_desk,
-		projects = projects(),
+		projects = projects(root == nil),
 		connections = { { name = "mucs", target = "sshivans@sshivans-mucs" } },
 		agents = {
 			{ name = "Claude", kind = "claude", args = alias_command("CC"), resume = { "--resume" } },
@@ -52,7 +62,14 @@ function M.apply(config)
 		tmux = bin .. "tmux",
 		editor = editor,
 		tuicr = mac and wezterm.home_dir .. "/.cargo/bin/tuicr" or "tuicr",
-	})
+	}
+	if root then
+		options.root = root
+		options.project_discovery = { roots = { workspace }, include_worktrees = true }
+		options.default_templates = { { name = "{repo}-dev", windows = windows } }
+		options.menu = { hide_unavailable = true }
+	end
+	desk.apply_to_config(config, options)
 end
 
 return M
